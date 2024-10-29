@@ -15,9 +15,9 @@ public class MainApplication extends Application {
         try {
 
 //        FXMLLoader fxmlLoader = new FXMLLoader(MainApplication.class.getResource("main-view.fxml"));
-        Parent root=FXMLLoader.load(MainApplication.class.getResource("main-view.fxml"));
+        Parent root=FXMLLoader.load(Objects.requireNonNull(MainApplication.class.getResource("main-view.fxml")));
         Scene scene = new Scene(root);
-//        stage.setTitle("SwiftSend");
+        stage.setTitle("SwiftSend");
         stage.setScene(scene);
         stage.show();
         }catch(Exception e){

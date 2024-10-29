@@ -9,6 +9,7 @@ import javafx.stage.Stage;
 import org.swiftsend.MainApplication;
 
 import java.io.IOException;
+import java.util.Objects;
 
 public class MainController {
 
@@ -17,8 +18,7 @@ public class MainController {
     private Parent root;
 
     public void handleCreateRoom(ActionEvent event) throws IOException {
-        System.out.println("fuck my life");
-        root = FXMLLoader.load(MainApplication.class.getResource("create-room-view.fxml"));
+        root = FXMLLoader.load(Objects.requireNonNull(MainApplication.class.getResource("create-room-view.fxml")));
         stage = (Stage)((Node)event.getSource()).getScene().getWindow();
         scene = new Scene(root);
         stage.setScene(scene);

@@ -1,6 +1,7 @@
 module org.swiftsend {
     requires javafx.controls;
     requires javafx.fxml;
+    requires java.desktop;
 
 
     opens org.swiftsend to javafx.fxml;

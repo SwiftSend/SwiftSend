@@ -1,4 +1,4 @@
-package org.example.swiftsend;
+package org.swiftsend;
 
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;

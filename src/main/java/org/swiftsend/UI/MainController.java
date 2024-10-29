@@ -1,4 +1,4 @@
-package org.example.swiftsend;
+package org.swiftsend.UI;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;

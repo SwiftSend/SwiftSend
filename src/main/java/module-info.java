@@ -1,8 +1,10 @@
-module org.example.swiftsend {
+module org.swiftsend {
     requires javafx.controls;
     requires javafx.fxml;
 
 
-    opens org.example.swiftsend to javafx.fxml;
-    exports org.example.swiftsend;
+    opens org.swiftsend to javafx.fxml;
+    exports org.swiftsend;
+    exports org.swiftsend.UI;
+    opens org.swiftsend.UI to javafx.fxml;
 }

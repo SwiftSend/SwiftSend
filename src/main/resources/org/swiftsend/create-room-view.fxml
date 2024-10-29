@@ -10,7 +10,7 @@
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.text.Text?>
 
-<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="750.0" prefWidth="1200.0" style="-fx-background-color: #f0ece5;" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.swiftsend.UI.RoomController">
+<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="750.0" prefWidth="1200.0" style="-fx-background-color: #f0ece5;" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.swiftsend.UI.CreateRoomController">
    <children>
       <Rectangle arcHeight="80.0" arcWidth="80.0" fill="#474663" height="632.0" layoutX="38.0" layoutY="192.0" stroke="BLACK" strokeType="INSIDE" style="-fx-background-color: #000;" width="1124.0" />
       <ImageView fitHeight="159.0" fitWidth="278.0" layoutX="111.0" layoutY="25.0" onMouseClicked="#goHomeHandler" pickOnBounds="true" preserveRatio="true">

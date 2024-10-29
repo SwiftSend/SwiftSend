@@ -25,4 +25,13 @@ public class MainController {
         stage.show();
     }
 
+
+    public void handleJoinRoom(ActionEvent event) throws IOException {
+        root = FXMLLoader.load(Objects.requireNonNull(MainApplication.class.getResource("join-room-view.fxml")));
+        stage = (Stage)((Node)event.getSource()).getScene().getWindow();
+        scene = new Scene(root);
+        stage.setScene(scene);
+        stage.show();
+    }
+
 }

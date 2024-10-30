@@ -15,11 +15,11 @@
          <children>
             <AnchorPane layoutX="39.0" layoutY="196.0" style="-fx-background-color: #474663; -fx-background-radius: 40px;" AnchorPane.bottomAnchor="41.0" AnchorPane.leftAnchor="39.0" AnchorPane.rightAnchor="39.0" AnchorPane.topAnchor="196.0">
                <children>
-                  <AnchorPane layoutX="53.0" layoutY="48.0" opacity="0.32" style="-fx-background-color: #b6bbc4; -fx-background-radius: 30px;" AnchorPane.bottomAnchor="164.0" AnchorPane.leftAnchor="53.0" AnchorPane.rightAnchor="53.0" AnchorPane.topAnchor="48.0">
+                  <AnchorPane layoutX="53.0" layoutY="48.0" onDragDropped="#handleFileDroppedEvent" onDragOver="#handleFileOverEvent" onMouseClicked="#handleClick" opacity="0.32" style="-fx-background-color: #b6bbc4; -fx-background-radius: 30px;" AnchorPane.bottomAnchor="164.0" AnchorPane.leftAnchor="53.0" AnchorPane.rightAnchor="53.0" AnchorPane.topAnchor="48.0">
                      <children>
                         <Label layoutX="131.0" layoutY="114.0" prefHeight="23.0" prefWidth="161.0" text="Drag &amp; Drop" AnchorPane.bottomAnchor="164.0" AnchorPane.leftAnchor="131.0" AnchorPane.rightAnchor="24.0" AnchorPane.topAnchor="114.0" />
                         <Label layoutX="151.0" layoutY="142.0" prefHeight="17.0" prefWidth="141.0" text="OR" AnchorPane.bottomAnchor="142.0" AnchorPane.leftAnchor="151.0" AnchorPane.rightAnchor="24.0" AnchorPane.topAnchor="142.0" />
-                        <Label layoutX="113.0" layoutY="165.0" prefHeight="17.0" prefWidth="179.0" text="Click to Upload Files" AnchorPane.bottomAnchor="119.0" AnchorPane.leftAnchor="113.0" AnchorPane.rightAnchor="24.0" AnchorPane.topAnchor="165.0" />
+                        <Label layoutX="113.0" layoutY="165.0" onDragOver="#handleFileOverEvent" onMouseClicked="#handleClick" onMouseDragReleased="#handleFileDroppedEvent" prefHeight="17.0" prefWidth="179.0" text="Click to Upload Files" AnchorPane.bottomAnchor="119.0" AnchorPane.leftAnchor="113.0" AnchorPane.rightAnchor="24.0" AnchorPane.topAnchor="165.0" />
                      </children>
                   </AnchorPane>
                   <Button layoutX="95.0" layoutY="389.0" mnemonicParsing="false" prefHeight="52.0" prefWidth="251.0" style="-fx-background-color: #b6bbc4; -fx-background-radius: 80px;" text="Send Files" AnchorPane.leftAnchor="95.0" AnchorPane.rightAnchor="76.607421875">

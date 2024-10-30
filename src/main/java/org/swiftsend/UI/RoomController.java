@@ -34,16 +34,6 @@ public class RoomController {
         stage.show();
     }
 
-    public void create(ActionEvent event) throws IOException {
-        Server server=new Server();
-        System.out.println("Server created");
-        server.start();
-        root = FXMLLoader.load(Objects.requireNonNull(MainApplication.class.getResource("connected-uesrs-view.fxml")));
-        stage = (Stage)((Node) event.getSource()).getScene().getWindow();
-        scene = new Scene(root);
-        stage.setScene(scene);
-        stage.show();
-    }
 
 //    ============ FILE UPLOAD ==============
 

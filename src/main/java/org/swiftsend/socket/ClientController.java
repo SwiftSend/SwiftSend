@@ -4,23 +4,22 @@ import java.io.*;
 import java.net.Socket;
 import java.util.ArrayList;
 
-
 public class ClientController implements Runnable {
 
-    private static  ArrayList<ClientController> clients = new ArrayList<>();
+    private static ArrayList<ClientController> clients = new ArrayList<>();
 
-    private BufferedReader input;
-    private BufferedWriter output;
     private Socket socket;
+    private DataInputStream input;
+    private DataOutputStream output;
     private String username;
 
     public ClientController(Socket socket) {
         try {
             this.socket = socket;
-            this.input = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-            this.output = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));
+            this.input = new DataInputStream(socket.getInputStream());
+            this.output = new DataOutputStream(socket.getOutputStream());
 
-            this.username = input.readLine();
+            this.username = input.readUTF();
             clients.add(this);
             broadcast(username + " joined the room");
         } catch (IOException e) {
@@ -30,32 +29,58 @@ public class ClientController implements Runnable {
 
     @Override
     public void run() {
-        String message;
-        while (socket.isConnected()) {
+        try {
+            while (socket.isConnected()) {
+                String recipientUsername = input.readUTF();
+                String fileName = input.readUTF();
+                long fileSize = input.readLong();
+
+                broadcast(recipientUsername+" send file");
+                for (ClientController client : clients) {
+                    if (!client.username.equals(username)) {
+                        client.output.writeUTF("FILE");
+                        client.output.writeUTF(fileName);
+                        client.output.writeLong(fileSize);
+
+                        byte[] buffer = new byte[4096];
+                        int bytesRead;
+                        long remaining = fileSize;
+
+                        while (remaining > 0 && (bytesRead = input.read(buffer, 0, (int) Math.min(buffer.length, remaining))) != -1) {
+                            client.output.write(buffer, 0, bytesRead);
+                            remaining -= bytesRead;
+                        }
+
+                        client.output.flush();
+                        break;
+                    }
+                }
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        } finally {
             try {
-                message = input.readLine();
-                broadcast(message);
+                socket.close();
+                clients.remove(this);
+                broadcast(username + " has left the room");
             } catch (IOException e) {
                 e.printStackTrace();
             }
         }
     }
 
+
     public void broadcast(String message) {
         for (ClientController client : clients) {
             try {
                 if (!client.username.equals(username)) {
-                    client.output.write(message);
-                    client.output.newLine();
+                    client.output.writeUTF("MESSAGE");
+                    client.output.writeUTF(message);
                     client.output.flush();
                 }
             } catch (IOException e) {
                 e.printStackTrace();
             }
         }
-    }
-
-    public String getUsername() {
-        return username;
     }
 }

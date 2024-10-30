@@ -19,6 +19,7 @@ public class MainApplication extends Application {
         Scene scene = new Scene(root);
         stage.setTitle("SwiftSend");
         stage.setScene(scene);
+        stage.setResizable(false);
         stage.show();
         }catch(Throwable e){
             e.printStackTrace();

@@ -1,48 +1,55 @@
 package org.swiftsend.socket;
 
-
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
 
-public class Server {
+public class Server implements Runnable {
 
     private ServerSocket serverSocket;
-    int port = 8080;
+    private int port = 8080;
 
-    public Server(){
+    public Server() {
         try {
-            ServerSocket serverSocket = new ServerSocket(port);
-            this.serverSocket = serverSocket;
-        }   catch(IOException e){
+            this.serverSocket = new ServerSocket(port);
+        } catch (IOException e) {
             e.printStackTrace();
         }
     }
 
-    public void start(){
 
-        try{
-            while(!serverSocket.isClosed()){
+    public void start() {
+        Thread serverThread = new Thread(this);
+        serverThread.start();
+    }
+
+    @Override
+    public void run() {
+        System.out.println("Server started on port " + port);
+
+        try {
+            while (!serverSocket.isClosed()) {
                 Socket socket = serverSocket.accept();
                 System.out.println("Accepted connection from " + socket.getRemoteSocketAddress());
-                ClientController clientController=new ClientController(socket);
-                Thread thead = new Thread(clientController);
-                thead.start();
+
+
+                ClientController clientController = new ClientController(socket);
+                Thread clientThread = new Thread(clientController);
+                clientThread.start();
             }
-        } catch(IOException e){
+        } catch (IOException e) {
             e.printStackTrace();
         }
     }
 
-    public void close(){
-        try{
-            if(serverSocket!=null){
+    public void close() {
+        try {
+            if (serverSocket != null) {
                 serverSocket.close();
+                System.out.println("Server closed.");
             }
-        }catch(IOException e){
+        } catch (IOException e) {
             e.printStackTrace();
         }
     }
-
 }
-

@@ -8,19 +8,18 @@
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.text.Text?>
 
-
 <AnchorPane prefHeight="750.0" prefWidth="1200.0" style="-fx-background-color: #f0ece5;" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.swiftsend.UI.RoomController">
    <children>
       <Rectangle arcHeight="80.0" arcWidth="80.0" fill="#161a30" height="750.0" layoutX="-66.0" stroke="BLACK" strokeType="INSIDE" width="566.0" />
       <Rectangle arcHeight="50.0" arcWidth="50.0" fill="#474663" height="513.0" layoutX="38.0" layoutY="197.0" stroke="BLACK" strokeType="INSIDE" width="422.0" AnchorPane.bottomAnchor="40.0" AnchorPane.leftAnchor="38.0" AnchorPane.rightAnchor="740.0" AnchorPane.topAnchor="197.0" />
-      <Rectangle arcHeight="5.0" arcWidth="5.0" fill="#b6bbc4" height="200.0" layoutX="149.0" layoutY="433.0" stroke="BLACK" strokeType="INSIDE" width="200.0" />
+      <Rectangle arcHeight="50.0" arcWidth="50.0" fill="#b6bbc4" height="301.0" layoutX="91.0" layoutY="247.0" onDragDropped="#handleFileDroppedEvent" onDragOver="#handleFileOverEvent" onMouseClicked="#handleClick" opacity="0.09" stroke="BLACK" strokeType="INSIDE" width="316.0" />
       <Rectangle arcHeight="50.0" arcWidth="50.0" fill="#f0ece5" height="237.0" layoutX="-25.0" layoutY="-79.0" stroke="BLACK" strokeType="INSIDE" width="484.0" />
       <ImageView fitHeight="158.0" fitWidth="251.0" layoutX="124.0" onMouseClicked="#goHomeHandler" pickOnBounds="true" preserveRatio="true">
          <image>
             <Image url="@assets/swift.png" />
          </image>
       </ImageView>
-      <Button layoutX="124.0" layoutY="323.0" mnemonicParsing="false" prefHeight="59.0" prefWidth="251.0" style="-fx-background-color: #b6bbc4; -fx-background-radius: 80px;" text="Send Files">
+      <Button layoutX="124.0" layoutY="595.0" mnemonicParsing="false" prefHeight="59.0" prefWidth="251.0" style="-fx-background-color: #b6bbc4; -fx-background-radius: 80px;" text="Send Files">
          <font>
             <Font name="TektonPro-BoldCond" size="29.0" />
          </font>
@@ -39,5 +38,8 @@
       </Text>
       <Rectangle arcHeight="80.0" arcWidth="80.0" fill="#b6bbc4" height="72.0" layoutX="630.0" layoutY="268.0" stroke="BLACK" strokeType="INSIDE" width="441.0" />
       <Rectangle arcHeight="80.0" arcWidth="80.0" fill="#b6bbc4" height="72.0" layoutX="628.0" layoutY="382.0" stroke="BLACK" strokeType="INSIDE" width="441.0" />
+      <Text fx:id="dnd1" fill="#161a30" layoutX="215.0" layoutY="381.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Drag &amp; Drop" />
+      <Text fx:id="dnd2" fill="#161a30" layoutX="241.0" layoutY="402.0" strokeType="OUTSIDE" strokeWidth="0.0" text="OR" />
+      <Text fx:id="dnd3" fill="#161a30" layoutX="195.0" layoutY="423.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Click to Upload Files" />
    </children>
 </AnchorPane>

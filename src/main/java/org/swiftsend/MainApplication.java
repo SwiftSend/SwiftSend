@@ -20,7 +20,7 @@ public class MainApplication extends Application {
         stage.setTitle("SwiftSend");
         stage.setScene(scene);
         stage.show();
-        }catch(Exception e){
+        }catch(Throwable e){
             e.printStackTrace();
         }
     }

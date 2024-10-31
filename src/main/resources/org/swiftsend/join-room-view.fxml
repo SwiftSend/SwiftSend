@@ -1,44 +1,76 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.*?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.image.*?>
-<?import javafx.scene.layout.*?>
-<?import javafx.scene.shape.*?>
-<?import javafx.scene.text.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.Cursor?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+<?import javafx.scene.text.Text?>
 
-<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="750.0" prefWidth="1200.0" style="-fx-background-color: #f0ece5;" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.swiftsend.UI.JoinRoomController">
-   <children>
-      <Rectangle arcHeight="80.0" arcWidth="80.0" fill="#474663" height="632.0" layoutX="38.0" layoutY="192.0" stroke="BLACK" strokeType="INSIDE" style="-fx-background-color: #000;" width="1124.0" />
-      <ImageView fitHeight="159.0" fitWidth="278.0" layoutX="111.0" layoutY="25.0" onMouseClicked="#goHomeHandler" pickOnBounds="true" preserveRatio="true">
-         <image>
-            <Image url="@assets/swift.png" />
-         </image>
-      </ImageView>
-      <Text fill="#161a30" layoutX="540.0" layoutY="122.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Join Room" textAlignment="CENTER" wrappingWidth="621.1875">
-         <font>
-            <Font name="Matura MT Script Capitals" size="69.0" />
-         </font>
-      </Text>
-      <Text fill="#f0ece5" layoutX="464.0" layoutY="397.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Enter Room ID" textAlignment="CENTER">
-         <font>
-            <Font name="TektonPro-BoldCond" size="33.0" />
-         </font>
-      </Text>
-      <TextField alignment="CENTER" layoutX="370.0" layoutY="443.0" opacity="0.4" prefHeight="58.0" prefWidth="461.0" style="-fx-background-radius: 100px; -fx-background-color: #b6bbc4; -fx-border-color: #b6bbc4; -fx-border-radius: 100px;">
-         <font>
-            <Font size="20.0" />
-         </font>
-         <cursor>
-            <Cursor fx:constant="TEXT" />
-         </cursor>
-      </TextField>
-      <Button layoutX="473.0" layoutY="534.0" mnemonicParsing="false" onAction="#handleJoinRoom" prefHeight="58.0" prefWidth="254.0" style="-fx-background-color: #f0ece5; -fx-background-radius: 100px;" text="Join Room">
-         <font>
-            <Font name="TektonPro-BoldCond" size="12.0" />
-         </font>
-      </Button>
-      <TextField fx:id="username" layoutX="512.0" layoutY="290.0" />
-      <Label layoutX="556.0" layoutY="233.0" text="Enter Username " textFill="WHITE" />
-   </children>
+<AnchorPane prefHeight="750.0" prefWidth="1200.0" style="-fx-background-color: #f0ece5;" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.swiftsend.UI.JoinRoomController">
+    <children>
+        <VBox alignment="CENTER" AnchorPane.leftAnchor="50.0" AnchorPane.rightAnchor="50.0" AnchorPane.topAnchor="50.0" AnchorPane.bottomAnchor="50.0" spacing="30">
+            <children>
+                <HBox alignment="CENTER" spacing="20">
+                    <children>
+                        <ImageView onMouseClicked="#goHomeHandler" fitHeight="80.0" fitWidth="130.0" preserveRatio="true" pickOnBounds="true">
+                            <image>
+                                <Image url="@assets/swift.png" />
+                            </image>
+                        </ImageView>
+                        <Text text="Join Room" fill="#161a30" style="-fx-font-family: 'Matura MT Script Capitals'; -fx-font-size: 69;">
+                            <font>
+                                <Font size="69.0" />
+                            </font>
+                        </Text>
+                    </children>
+                </HBox>
+
+                <GridPane hgap="20" vgap="5" style="-fx-background-color: #474663; -fx-background-radius: 20px;" VBox.vgrow="ALWAYS">
+                    <columnConstraints>
+                        <ColumnConstraints hgrow="ALWAYS" />
+                        <ColumnConstraints hgrow="SOMETIMES" />
+                        <ColumnConstraints hgrow="ALWAYS" />
+                    </columnConstraints>
+                    <rowConstraints>
+                        <RowConstraints vgrow="ALWAYS" />
+                    </rowConstraints>
+                    <children>
+                        <!-- VBox to center align components vertically -->
+                        <VBox alignment="CENTER" GridPane.columnIndex="1" GridPane.rowIndex="0" spacing="10">
+                            <children>
+                                <!-- Input Prompt Label -->
+                                <Text text="Enter Room Id" fill="#f0ece5" style="-fx-font-family: 'TektonPro-BoldCond'; -fx-font-size: 33;" textAlignment="CENTER" />
+
+                                <!-- TextField -->
+                                <TextField alignment="CENTER" opacity="0.4" prefHeight="58.0" style="-fx-background-radius: 100px; -fx-background-color: #b6bbc4; -fx-border-color: #b6bbc4; -fx-border-radius: 100px;">
+                                    <font>
+                                        <Font size="20.0" />
+                                    </font>
+                                    <cursor>
+                                        <Cursor fx:constant="TEXT" />
+                                    </cursor>
+                                </TextField>
+
+                                <!-- Button -->
+                                <Button  onAction="#handleJoinRoom" text="Create Room" prefHeight="58.0" prefWidth="300.0" style="-fx-background-color: #f0ece5; -fx-background-radius: 100px; -fx-font-size: 20px;">
+                                    <font>
+                                        <Font name="TektonPro-BoldCond" size="20.0" />
+                                    </font>
+                                </Button>
+                            </children>
+                        </VBox>
+                    </children>
+                </GridPane>
+            </children>
+        </VBox>
+    </children>
 </AnchorPane>

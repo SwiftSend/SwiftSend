@@ -8,6 +8,7 @@ import javafx.scene.Scene;
 import javafx.scene.input.MouseEvent;
 import javafx.stage.Stage;
 import org.swiftsend.MainApplication;
+import org.swiftsend.socket.Client;
 import org.swiftsend.socket.Server;
 
 import java.io.IOException;
@@ -31,7 +32,11 @@ public class CreateRoomController {
         Server server=new Server();
         System.out.println("Server created");
         server.start();
+//        Client client=new Client("bitch");
+//        client.start();
         root = FXMLLoader.load(Objects.requireNonNull(MainApplication.class.getResource("room-view.fxml")));
+        RoomController roomController=new RoomController();
+        roomController.roomInit("bitch");
         stage = (Stage)((Node)event.getSource()).getScene().getWindow();
         scene = new Scene(root);
         stage.setScene(scene);

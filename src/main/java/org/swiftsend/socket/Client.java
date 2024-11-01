@@ -19,7 +19,7 @@ public class Client {
 
     public Client(String username) throws IOException {
         this.username = username;
-
+        System.out.println("Client "+username+" started");
 
         Files.createDirectories(Paths.get(RECEIVED_FILES_FOLDER));
         try{
@@ -35,43 +35,44 @@ public class Client {
     }
 
     public void start() {
-
-        new Thread(this::sendFile).start();
+        sendFile();
         listenForFile();
     }
 
     public void sendFile() {
+        new Thread(()->{
 
-        try (Scanner scanner = new Scanner(System.in)) {
-            output.writeUTF(username);
-            output.flush();
-            while (socket.isConnected()) {
-
-                String filePath = scanner.nextLine();
-                File file = new File(filePath);
-
-                if (!file.exists()) {
-                    System.out.println("File not found, please try again.");
-                    continue;
-                }
+            try (Scanner scanner = new Scanner(System.in)) {
                 output.writeUTF(username);
-                output.writeUTF(file.getName());
-                output.writeLong(file.length());
-
-                try (FileInputStream fis = new FileInputStream(file)) {
-                    byte[] buffer = new byte[4096];
-                    int bytesRead;
-
-                    while ((bytesRead = fis.read(buffer)) != -1) {
-                        output.write(buffer, 0, bytesRead);
-                    }
-                    System.out.println("File sent successfully.");
-                }
                 output.flush();
+                while (socket.isConnected()) {
+
+                    String filePath = scanner.nextLine();
+                    File file = new File(filePath);
+
+                    if (!file.exists()) {
+                        System.out.println("File not found, please try again.");
+                        continue;
+                    }
+                    output.writeUTF(username);
+                    output.writeUTF(file.getName());
+                    output.writeLong(file.length());
+
+                    try (FileInputStream fis = new FileInputStream(file)) {
+                        byte[] buffer = new byte[4096];
+                        int bytesRead;
+
+                        while ((bytesRead = fis.read(buffer)) != -1) {
+                            output.write(buffer, 0, bytesRead);
+                        }
+                        System.out.println("File sent successfully.");
+                    }
+                    output.flush();
+                }
+            } catch (IOException e) {
+                e.printStackTrace();
             }
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+        }).start();
     }
 
     public void listenForFile() {

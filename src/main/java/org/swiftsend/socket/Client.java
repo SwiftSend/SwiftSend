@@ -30,29 +30,23 @@ public class Client {
             e.printStackTrace();
         }
 
-
-
     }
 
-    public void start() {
-        sendFile();
+    public void start() throws IOException {
+        output.writeUTF(username);
+        output.flush();
         listenForFile();
     }
 
-    public void sendFile() {
+    public void sendFile(File file) {
         new Thread(()->{
 
-            try (Scanner scanner = new Scanner(System.in)) {
-                output.writeUTF(username);
-                output.flush();
-                while (socket.isConnected()) {
-
-                    String filePath = scanner.nextLine();
-                    File file = new File(filePath);
+            try {
+                if (socket.isConnected()) {
 
                     if (!file.exists()) {
                         System.out.println("File not found, please try again.");
-                        continue;
+                        return;
                     }
                     output.writeUTF(username);
                     output.writeUTF(file.getName());

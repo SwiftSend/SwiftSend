@@ -26,15 +26,11 @@ public class RoomController {
     private Stage stage;
     private Scene scene;
     private Parent root;
-    Client client;
-
+    private Client client;
 
     public void roomInit(String username) throws IOException {
-
-        client=new Client(username);
+        client = new Client(username);
         client.start();
-        System.out.println("Client this: "+client);
-
     }
 
     public void goHomeHandler(MouseEvent event) throws IOException {
@@ -84,9 +80,15 @@ public class RoomController {
 
 
     private void encryptAndUpload(List<File> files){
-        for(File file:files) {
-            System.out.println(file);
-//            client.sendFile(file);
+        if (client != null) {
+            for (File file : files) {
+                System.out.println("Uploading file: " + file.getName());
+                client.sendFile(file);
+            }
+        } else {
+            System.err.println("Client not initialized.");
+        }
+
 //            StringBuilder sb = new StringBuilder();
 //            try {
 //
@@ -124,6 +126,6 @@ public class RoomController {
 //                e.printStackTrace();
 //            }
 
-        }
+
     }
 }

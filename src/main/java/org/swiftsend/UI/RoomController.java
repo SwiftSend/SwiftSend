@@ -12,14 +12,12 @@ import javafx.scene.input.TransferMode;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import org.swiftsend.MainApplication;
+import org.swiftsend.socket.Client;
 import org.swiftsend.socket.Server;
 import org.swiftsend.utils.Encryptor;
 
 import java.awt.event.ActionEvent;
-import java.io.BufferedReader;
-import java.io.File;
-import java.io.FileReader;
-import java.io.IOException;
+import java.io.*;
 import java.util.List;
 import java.util.Objects;
 
@@ -28,6 +26,12 @@ public class RoomController {
     private Stage stage;
     private Scene scene;
     private Parent root;
+    private Client client;
+
+    public void roomInit(String username) throws IOException {
+        client = new Client(username);
+        client.start();
+    }
 
     public void goHomeHandler(MouseEvent event) throws IOException {
         root = FXMLLoader.load(Objects.requireNonNull(MainApplication.class.getResource("main-view.fxml")));
@@ -76,37 +80,52 @@ public class RoomController {
 
 
     private void encryptAndUpload(List<File> files){
-        for(File file:files) {
-            StringBuilder sb = new StringBuilder();
-            try {
-
-    //              converting file to string
-                BufferedReader br = new BufferedReader(new FileReader(file));
-                String line;
-                while ((line = br.readLine()) != null) {
-                    sb.append(line).append("\n");
-                }
-
-    //                encryption process
-                Encryptor encryptor=new Encryptor();
-//                get key from user must have 16 characters
-//                can include spaces
-                byte key[]="abhishekabhishek".getBytes();
-                String op=encryptor.encrypt(sb.toString(),key);
-    //                final encrypted data will be present in the op string
-
-    //            =====CODE TO UPLOAD FILE====
-
-
-    //                testing stuff
-                System.out.println(op);
-                String og= encryptor.decrypt(op,key);
-                System.out.println(og);
-
-            }catch (Exception e){
-                e.printStackTrace();
+        if (client != null) {
+            for (File file : files) {
+                System.out.println("Uploading file: " + file.getName());
+                client.sendFile(file);
             }
-
+        } else {
+            System.err.println("Client not initialized.");
         }
+
+//            StringBuilder sb = new StringBuilder();
+//            try {
+//
+//                Encryptor encryptor=new Encryptor();
+//                byte key[]="abhishekabhishek".getBytes();
+//    //              converting file to string
+//                BufferedReader br = new BufferedReader(new FileReader(file));
+//                String line;
+//                while ((line = br.readLine()) != null) {
+//                    sb.append(encryptor.encrypt(line,key)).append("\n");
+//                }
+//
+//    //                encryption process
+////                get key from user must have 16 characters
+////                can include spaces
+////                String op=encryptor.encrypt(sb.toString(),key);
+//    //                final encrypted data will be present in the op string
+//
+//    //            =====CODE TO UPLOAD FILE====
+//
+//
+//    //                testing stuff
+//                System.out.println(sb.toString());
+//
+//
+//                br = new BufferedReader(new StringReader(sb.toString()));
+//                StringBuilder op=new StringBuilder();
+//                while ((line = br.readLine()) != null) {
+//                    op.append(encryptor.decrypt(line,key)).append("\n");
+//                }
+////                String og= encryptor.decrypt(sb.toString(),key);
+//                System.out.println(op.toString());
+//
+//            }catch (Exception e){
+//                e.printStackTrace();
+//            }
+
+
     }
 }

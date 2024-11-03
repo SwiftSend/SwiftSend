@@ -13,10 +13,7 @@ import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import org.swiftsend.MainApplication;
 import org.swiftsend.socket.Client;
-import org.swiftsend.socket.Server;
-import org.swiftsend.utils.Encryptor;
 
-import java.awt.event.ActionEvent;
 import java.io.*;
 import java.util.List;
 import java.util.Objects;
@@ -28,9 +25,8 @@ public class RoomController {
     private Parent root;
     private Client client;
 
-    public void roomInit(String username) throws IOException {
-        client = new Client(username);
-        client.start();
+    public void roomInit(String username, Client client) throws IOException {
+        this.client = client;  // Set the client instance
     }
 
     public void goHomeHandler(MouseEvent event) throws IOException {

@@ -36,9 +36,12 @@ public class JoinRoomController {
         FXMLLoader loader = new FXMLLoader(MainApplication.class.getResource("room-view.fxml"));
         root = loader.load();
 
+        Client client = new Client(username.getText());
+        client.start();
+
         // Get the controller instance associated with room-view.fxml
         RoomController roomController = loader.getController();
-        roomController.roomInit(username.getText());
+        roomController.roomInit(username.getText(),client);
 
         stage = (Stage)((Node) event.getSource()).getScene().getWindow();
         scene = new Scene(root);

@@ -29,15 +29,23 @@ public class CreateRoomController {
     }
 
     public void handleCreateRoom(ActionEvent event) throws IOException {
-        Server server=new Server();
+        // Start the server first
+        Server server = new Server();
         System.out.println("Server created");
         server.start();
-//        Client client=new Client("bitch");
-//        client.start();
-        root = FXMLLoader.load(Objects.requireNonNull(MainApplication.class.getResource("room-view.fxml")));
-        RoomController roomController=new RoomController();
-        roomController.roomInit("bitch");
-        stage = (Stage)((Node)event.getSource()).getScene().getWindow();
+
+        // Start the client after the server is running
+        Client client = new Client("bitch");
+        client.start();
+
+        FXMLLoader loader = new FXMLLoader(MainApplication.class.getResource("room-view.fxml"));
+        root = loader.load();
+
+        // Get the controller instance associated with room-view.fxml
+        RoomController roomController = loader.getController();
+        roomController.roomInit("bitch", client);  // Pass the client instance
+
+        stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
         scene = new Scene(root);
         stage.setScene(scene);
         stage.show();

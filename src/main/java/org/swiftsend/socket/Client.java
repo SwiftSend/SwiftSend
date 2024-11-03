@@ -6,7 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.Scanner;
 
-public class Client {
+public class Client implements Runnable{
 
     private int port = 8080;
     private Socket socket;
@@ -33,9 +33,20 @@ public class Client {
     }
 
     public void start() throws IOException {
-        output.writeUTF(username);
-        output.flush();
-        listenForFile();
+        Thread clientThread = new Thread(this);
+        clientThread.start();
+
+    }
+
+    @Override
+    public void run() {
+        try {
+            output.writeUTF(username);
+            output.flush();
+            listenForFile();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     public void sendFile(File file) {

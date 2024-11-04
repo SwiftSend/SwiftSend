@@ -1,10 +1,12 @@
 package org.swiftsend.UI;
 
 import javafx.event.ActionEvent;
+import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.TextField;
 import javafx.scene.input.MouseEvent;
 import javafx.stage.Stage;
 import org.swiftsend.MainApplication;
@@ -15,6 +17,9 @@ import java.io.IOException;
 import java.util.Objects;
 
 public class CreateRoomController {
+
+    @FXML
+    private TextField username;
 
     private Stage stage;
     private Scene scene;
@@ -35,7 +40,7 @@ public class CreateRoomController {
         server.start();
 
         // Start the client after the server is running
-        Client client = new Client("bitch");
+        Client client = new Client(username.getText());
         client.start();
 
         FXMLLoader loader = new FXMLLoader(MainApplication.class.getResource("room-view.fxml"));
@@ -43,7 +48,7 @@ public class CreateRoomController {
 
         // Get the controller instance associated with room-view.fxml
         RoomController roomController = loader.getController();
-        roomController.roomInit("bitch", client);  // Pass the client instance
+        roomController.roomInit(username.getText(), client);  // Pass the client instance
 
         stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
         scene = new Scene(root);

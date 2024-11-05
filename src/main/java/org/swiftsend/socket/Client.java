@@ -4,49 +4,79 @@ import java.io.*;
 import java.net.Socket;
 import java.nio.file.Files;
 import java.nio.file.Paths;
-import java.util.Scanner;
+import java.util.ArrayList;
+import java.util.List;
+import java.net.DatagramSocket;
+import java.net.DatagramPacket;
 
-public class Client implements Runnable{
 
-    private int port = 8080;
+public class Client implements Runnable {
+
+    private int serverPort;
     private Socket socket;
     private DataInputStream input;
     private DataOutputStream output;
     private String username;
-
+    private static final int BROADCAST_PORT = 8888;
+    private static final List<String> availableServers = new ArrayList<>();
 
     private static final String RECEIVED_FILES_FOLDER = "received_files";
 
     public Client(String username) throws IOException {
         this.username = username;
-        System.out.println("Client "+username+" started");
-
         Files.createDirectories(Paths.get(RECEIVED_FILES_FOLDER));
-        try{
-            this.socket = new Socket("localhost", port);
-            this.input = new DataInputStream(socket.getInputStream());
-            this.output = new DataOutputStream(socket.getOutputStream());
-        } catch(IOException e){
-            e.printStackTrace();
-        }
-
+        System.out.println("Client " + username + " started");
     }
 
-    public void start() throws IOException {
-        Thread clientThread = new Thread(this);
-        clientThread.start();
-
+    public void start() {
+        new Thread(this).start();
+        listenForServerBroadcast();
     }
 
     @Override
     public void run() {
         try {
-            output.writeUTF(username);
-            output.flush();
-            listenForFile();
+            if (socket != null && socket.isConnected()) {
+                output.writeUTF(username);
+                output.flush();
+                listenForFile();
+            }
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    private void listenForServerBroadcast() {
+        new Thread(() -> {
+            try (DatagramSocket broadcastSocket = new DatagramSocket(BROADCAST_PORT)) {
+                broadcastSocket.setBroadcast(true);
+                byte[] buffer = new byte[256];
+                DatagramPacket packet = new DatagramPacket(buffer, buffer.length);
+                System.out.println("Listening for server broadcasts...");
+
+                while (true) {
+                    broadcastSocket.receive(packet);
+                    String message = new String(packet.getData(), 0, packet.getLength());
+                    System.out.println("Discovered server broadcast: " + message);
+
+                    if (message.startsWith("SERVER_IP:")) {
+                        availableServers.add(message);
+                    }
+                }
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }).start();
+    }
+
+    public static List<String> getAvailableServers() {
+        return availableServers;
+    }
+
+    public void connectToServer(String serverIP, int port) throws IOException {
+        this.socket = new Socket(serverIP, port);
+        this.input = new DataInputStream(socket.getInputStream());
+        this.output = new DataOutputStream(socket.getOutputStream());
     }
 
     public void sendFile(File file) {

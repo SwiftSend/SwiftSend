@@ -34,11 +34,6 @@
                                 </VBox>
                             </children>
                         </AnchorPane>
-                        <Button onAction="#checkBhuwan" style="-fx-background-color: #b6bbc4; -fx-background-radius: 80px; -fx-font-size: 20px; -fx-text-fill: #474663;" text="Connect" AnchorPane.bottomAnchor="20.0" AnchorPane.leftAnchor="20.0" AnchorPane.rightAnchor="20.0">
-                            <font>
-                                <Font name="TektonPro-BoldCond" size="20.0" />
-                            </font>
-                        </Button>
                         <Button style="-fx-background-color: #b6bbc4; -fx-background-radius: 80px; -fx-font-size: 20px; -fx-text-fill: #474663;" text="Send Files" AnchorPane.bottomAnchor="20.0" AnchorPane.leftAnchor="20.0" AnchorPane.rightAnchor="20.0">
                             <font>
                                 <Font name="TektonPro-BoldCond" size="20.0" />
@@ -69,7 +64,6 @@
                 <!-- Scrollable Area for Received Files -->
                 <ScrollPane prefHeight="450.0" prefWidth="600.0" style="-fx-background: #ffffff; -fx-background-radius: 20px;" AnchorPane.bottomAnchor="20.0" AnchorPane.leftAnchor="20.0" AnchorPane.rightAnchor="20.0" AnchorPane.topAnchor="160.0">
                <content>
-                  <Button onAction="#checkBhuwan" mnemonicParsing="false" text="connect" />
                </content></ScrollPane>
             </children>
         </AnchorPane>

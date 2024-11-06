@@ -1,18 +1,26 @@
 package org.swiftsend.UI;
 
 import javafx.animation.ScaleTransition;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.Pane;
 import javafx.scene.shape.Circle;
+import javafx.stage.Stage;
 import javafx.util.Duration;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.EventHandler;
 import javafx.scene.input.MouseEvent;
+import org.swiftsend.MainApplication;
 import org.swiftsend.socket.Client;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -26,6 +34,7 @@ public class RadarController {
     private Circle circle1, circle2, circle3, circle4;
 
     private Client client;
+    private String username;
     private HashSet<String> s=new HashSet<>();
 
     // Observable list to hold and refresh the labels
@@ -39,7 +48,7 @@ public class RadarController {
         animateCircle(circle4, 2.5);
 
         // Add labels dynamically
-        addLabels();
+//        addLabels();
 
         // Bind labels to the radarPane
         radarPane.getChildren().addAll(labelList);
@@ -48,23 +57,24 @@ public class RadarController {
     private void getServers(){
         s=client.getAvailableServers();
     }
-    public void radarInit(String username, Client client){
+    public void radarInit(ActionEvent event, String username, Client client){
         this.client=client;
+        this.username=username;
         getServers();
-        addLabels();
+        addLabels(event);
     }
 
     // Method to add labels dynamically to the radar pane
-    private void addLabels() {
+    private void addLabels(ActionEvent event) {
         // Create label objects and position them around the radar
         for(String str:s){
-            Label box1 = createLabel(str, 370, 200);
+            Label box1 = createLabel(event, str, 370, 200);
             labelList.add(box1);
         }
     }
 
     // Helper method to create and return a clickable label
-    private Label createLabel(String text, double x, double y) {
+    private Label createLabel(ActionEvent event, String text, double x, double y) {
         Label label = new Label(text);
         label.setLayoutX(x);
         label.setLayoutY(y);
@@ -73,8 +83,12 @@ public class RadarController {
         // Set click event for label
         label.setOnMouseClicked(new EventHandler<MouseEvent>() {
             @Override
-            public void handle(MouseEvent event) {
-                onLabelClick(label);  // Handle the click on this label
+            public void handle(MouseEvent e) {
+                try {
+                    onLabelClick(event,label);  // Handle the click on this label
+                } catch (IOException ex) {
+                    throw new RuntimeException(ex);
+                }
             }
         });
 
@@ -82,9 +96,26 @@ public class RadarController {
     }
 
     // Event handler when a label is clicked
-    private void onLabelClick(Label label) {
+    private void onLabelClick(ActionEvent event,Label label) throws IOException {
         System.out.println("Clicked: " + label.getText()); // You can implement any functionality here
+        String str=label.getText();
+            String p[]=str.split(":");
+            client.connectToServer(p[1],Integer.parseInt(p[2]));
+        FXMLLoader loader = new FXMLLoader(MainApplication.class.getResource("room-view.fxml"));
+        Parent root = loader.load();
 
+        Client client = new Client(username);
+        client.listenForServerBroadcast();
+
+        // Get the controller instance associated with room-view.fxml
+        RoomController roomController = loader.getController();
+        roomController.roomInit(username,client);
+
+        Stage stage = (Stage)((Node) event.getSource()).getScene().getWindow();
+        Scene scene = new Scene(root);
+        stage.setScene(scene);
+        stage.show();
+//            client.start();
         label.setStyle("-fx-border-color: red; -fx-padding: 5; -fx-background-color: yellow;"); // Change style on click
     }
 
@@ -124,13 +155,13 @@ public class RadarController {
     @FXML
     private Button refreshButton;
 
-    public void refreshLabels() {
+    public void refreshLabels(ActionEvent event) {
         // Store references to the circles
         Circle[] circles = {circle1, circle2, circle3, circle4};
 
         // Clear the existing labels
         labelList.clear();
-        addLabels();
+        addLabels(event);
 
         // Clear all children from the radarPane
         radarPane.getChildren().clear();

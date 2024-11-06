@@ -35,6 +35,7 @@ public class RoomController {
 
     public void roomInit(String username, Client client) throws IOException {
         this.client = client;  // Set the client instance
+        client.start();
 //        getS();
 //        if(!s.isEmpty()){
 //            String str=s.get(0);

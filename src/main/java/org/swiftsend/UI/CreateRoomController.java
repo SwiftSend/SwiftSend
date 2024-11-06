@@ -39,16 +39,20 @@ public class CreateRoomController {
         System.out.println("Server created");
         server.start();
 
+        FXMLLoader loader = new FXMLLoader(MainApplication.class.getResource("radar-view.fxml"));
+        root = loader.load();
         // Start the client after the server is running
         Client client = new Client(username.getText());
         client.listenForServerBroadcast();
 
-        FXMLLoader loader = new FXMLLoader(MainApplication.class.getResource("room-view.fxml"));
-        root = loader.load();
+        RadarController radarController= loader.getController();
+        radarController.radarInit(event,username.getText(),client);
+
+
 
         // Get the controller instance associated with room-view.fxml
-        RoomController roomController = loader.getController();
-        roomController.roomInit(username.getText(), client);  // Pass the client instance
+//        RoomController roomController = loader.getController();
+//        roomController.roomInit(username.getText(), client);  // Pass the client instance
 
         stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
         scene = new Scene(root);

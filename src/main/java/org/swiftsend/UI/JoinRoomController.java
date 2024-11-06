@@ -41,7 +41,7 @@ public class JoinRoomController {
         client.listenForServerBroadcast();
 
         RadarController radarController= loader.getController();
-        radarController.radarInit(username.getText(),client);
+        radarController.radarInit(event,username.getText(),client);
 
         // Get the controller instance associated with room-view.fxml
 //        RoomController roomController = loader.getController();

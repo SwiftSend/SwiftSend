@@ -41,7 +41,7 @@ public class CreateRoomController {
 
         // Start the client after the server is running
         Client client = new Client(username.getText());
-        client.start();
+        client.listenForServerBroadcast();
 
         FXMLLoader loader = new FXMLLoader(MainApplication.class.getResource("room-view.fxml"));
         root = loader.load();

@@ -63,7 +63,7 @@ public class Server implements Runnable {
                 while (!serverSocket.isClosed()) {
                     broadcastSocket.send(packet);
                     System.out.println("Broadcasted server IP and port: " + broadcastMessage);
-                    Thread.sleep(3000); // Broadcast every 3 seconds
+                    Thread.sleep(2000);
                 }
             } catch (IOException | InterruptedException e) {
                 e.printStackTrace();

@@ -37,7 +37,7 @@ public class JoinRoomController {
         root = loader.load();
 
         Client client = new Client(username.getText());
-        client.start();
+        client.listenForServerBroadcast();
 
         // Get the controller instance associated with room-view.fxml
         RoomController roomController = loader.getController();

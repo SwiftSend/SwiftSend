@@ -30,7 +30,7 @@ public class Client implements Runnable {
 
     public void start() {
         new Thread(this).start();
-        listenForServerBroadcast();
+//        listenForServerBroadcast();
     }
 
     @Override
@@ -46,7 +46,7 @@ public class Client implements Runnable {
         }
     }
 
-    private void listenForServerBroadcast() {
+    public void listenForServerBroadcast() {
         new Thread(() -> {
             try (DatagramSocket broadcastSocket = new DatagramSocket(BROADCAST_PORT)) {
                 broadcastSocket.setBroadcast(true);
@@ -61,6 +61,7 @@ public class Client implements Runnable {
 
                     if (message.startsWith("SERVER_IP:")) {
                         availableServers.add(message);
+                        System.out.println(message);
                     }
                 }
             } catch (IOException e) {

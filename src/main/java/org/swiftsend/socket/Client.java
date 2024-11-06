@@ -5,6 +5,7 @@ import java.net.Socket;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.net.DatagramSocket;
 import java.net.DatagramPacket;
@@ -18,9 +19,9 @@ public class Client implements Runnable {
     private DataOutputStream output;
     private String username;
     private static final int BROADCAST_PORT = 8888;
-    private static final List<String> availableServers = new ArrayList<>();
+    private static final HashSet<String> availableServers = new HashSet<>();
 
-    private static final String RECEIVED_FILES_FOLDER = "received_files";
+    private static final String RECEIVED_FILES_FOLDER = "SwiftSend/received_files";
 
     public Client(String username) throws IOException {
         this.username = username;
@@ -70,7 +71,7 @@ public class Client implements Runnable {
         }).start();
     }
 
-    public static List<String> getAvailableServers() {
+    public static HashSet<String> getAvailableServers() {
         return availableServers;
     }
 
@@ -99,6 +100,7 @@ public class Client implements Runnable {
                         int bytesRead;
 
                         while ((bytesRead = fis.read(buffer)) != -1) {
+                            System.out.println("!!!!");
                             output.write(buffer, 0, bytesRead);
                         }
                         System.out.println("File sent successfully.");

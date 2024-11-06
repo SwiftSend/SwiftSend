@@ -13,12 +13,11 @@ import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import org.swiftsend.MainApplication;
 import org.swiftsend.socket.Client;
-import java.util.List;
+
+import java.util.*;
 
 import java.io.*;
 import java.util.List;
-import java.util.Objects;
-import java.util.Set;
 
 public class RoomController {
 
@@ -27,24 +26,36 @@ public class RoomController {
     private Parent root;
     private Client client;
 
-    private List<String> s;
-
-    public void getS(){
-        s= client.getAvailableServers();
-        if(s.isEmpty()) getS();
-    }
+//    private List<String> s=new ArrayList<>();
+//
+//    public void getS(){
+//        s= client.getAvailableServers();
+//        if(s.isEmpty()) getS();
+//    }
 
     public void roomInit(String username, Client client) throws IOException {
         this.client = client;  // Set the client instance
-        getS();
-        if(!s.isEmpty()){
-            String str=s.get(0);
-            String p[]=str.split(":");
-            client.connectToServer(p[1],Integer.parseInt(p[2]));
-            client.start();
-        }
-        client.start();
+//        getS();
+//        if(!s.isEmpty()){
+//            String str=s.get(0);
+//            String p[]=str.split(":");
+//            client.connectToServer(p[1],Integer.parseInt(p[2]));
+////            client.start();
+//        }
     }
+
+//    public void checkBhuwan() throws IOException {
+//        getS();
+//        if(!s.isEmpty()){
+//            String str=s.get(0);
+//            String p[]=str.split(":");
+//            client.connectToServer(p[1],Integer.parseInt(p[2]));
+//            client.start();
+//        }
+//        else{
+//            System.out.println("No servers");
+//        }
+//    }
 
     public void goHomeHandler(MouseEvent event) throws IOException {
         root = FXMLLoader.load(Objects.requireNonNull(MainApplication.class.getResource("main-view.fxml")));

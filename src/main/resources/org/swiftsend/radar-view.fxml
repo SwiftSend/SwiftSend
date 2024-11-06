@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+
+<AnchorPane xmlns="http://javafx.com/javafx/17.0.2-ea" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.swiftsend.UI.RadarController">
+    <!-- Centered StackPane for radar animation -->
+    <StackPane fx:id="centeredStack" prefWidth="400" prefHeight="400" AnchorPane.topAnchor="0.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0">
+        <Pane fx:id="radarPane" maxHeight="400" maxWidth="400" minHeight="200" minWidth="200">
+            <!-- Concentric circles for radar -->
+            <Circle fx:id="circle1" centerX="200" centerY="200" fill="transparent" radius="50" stroke="black" strokeWidth="2" />
+            <Circle fx:id="circle2" centerX="200" centerY="200" fill="transparent" radius="100" stroke="black" strokeWidth="2" />
+            <Circle fx:id="circle3" centerX="200" centerY="200" fill="transparent" radius="150" stroke="black" strokeWidth="2" />
+            <Circle fx:id="circle4" centerX="200" centerY="200" fill="transparent" radius="200" stroke="black" strokeWidth="2" />
+
+            <!-- Button to refresh labels, positioned in the center of the radar -->
+            <Button fx:id="refreshButton" onAction="#refreshLabels" layoutX="174.0" layoutY="188.0" mnemonicParsing="false" text="Refresh" />
+        </Pane>
+    </StackPane>
+</AnchorPane>

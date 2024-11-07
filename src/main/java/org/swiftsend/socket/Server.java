@@ -1,11 +1,7 @@
 package org.swiftsend.socket;
 
 import java.io.IOException;
-import java.net.DatagramPacket;
-import java.net.DatagramSocket;
-import java.net.InetAddress;
-import java.net.ServerSocket;
-import java.net.Socket;
+import java.net.*;
 
 public class Server implements Runnable {
 
@@ -45,18 +41,21 @@ public class Server implements Runnable {
         }
     }
 
+
     private void broadcastServerIP() {
         new Thread(() -> {
-            try (DatagramSocket broadcastSocket = new DatagramSocket()) {
-                broadcastSocket.setBroadcast(true);
+            try (MulticastSocket broadcastSocket = new MulticastSocket()) {
+                InetAddress group = InetAddress.getByName("224.0.0.2");
+
 
                 String broadcastMessage = "SERVER_IP:" + InetAddress.getLocalHost().getHostAddress() + ":" + port;
                 byte[] buffer = broadcastMessage.getBytes();
 
+                // Using Inet4Address to specify a broadcast address for IPv4
                 DatagramPacket packet = new DatagramPacket(
                         buffer,
                         buffer.length,
-                        InetAddress.getByName("255.255.255.255"),
+                        group, // Broadcast to all IPv4 devices on the subnet
                         BROADCAST_PORT
                 );
 
@@ -70,6 +69,7 @@ public class Server implements Runnable {
             }
         }).start();
     }
+
 
     public void close() {
         try {

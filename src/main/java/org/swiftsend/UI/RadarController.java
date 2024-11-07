@@ -53,18 +53,19 @@ public class RadarController {
     }
 
     private void getServers() {
-        s = client.getAvailableServers();
+        s = new HashSet<>( client.getAvailableServers());
     }
 
     public void radarInit(ActionEvent event, String username, Client client) {
         this.client = client;
         this.username = username;
-        getServers();
         addLabels(event);
     }
 
     // Method to add labels dynamically around the radar pane in a circular layout
     private void addLabels(ActionEvent event) {
+        getServers();
+        System.out.println(s);
         int totalLabels = s.size();
         double radius = 150;  // Adjust radius as needed based on radar size
         double centerX = radarPane.getWidth() / 2;
@@ -143,10 +144,10 @@ public class RadarController {
 
         // Clear the existing labels
         labelList.clear();
-        addLabels(event);
 
         // Clear all children from the radarPane
         radarPane.getChildren().clear();
+        addLabels(event);
 
         // Re-add the circles back to the radarPane
         radarPane.getChildren().addAll(circles);

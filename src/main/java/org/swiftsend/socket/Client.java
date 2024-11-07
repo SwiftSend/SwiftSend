@@ -8,9 +8,7 @@ import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 
 import java.io.*;
-import java.net.DatagramPacket;
-import java.net.DatagramSocket;
-import java.net.Socket;
+import java.net.*;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.HashSet;
@@ -58,14 +56,16 @@ public class Client implements Runnable {
             throw new RuntimeException(e);
         }
     }
-    public static HashSet<String> getAvailableServers() {
+    public HashSet<String> getAvailableServers() {
         return availableServers;
     }
 
     public void listenForServerBroadcast() {
         new Thread(() -> {
-            try (DatagramSocket broadcastSocket = new DatagramSocket(BROADCAST_PORT)) {
-                broadcastSocket.setBroadcast(true);
+            try (MulticastSocket broadcastSocket = new MulticastSocket(BROADCAST_PORT)) {
+                InetAddress group = InetAddress.getByName("224.0.0.2");
+                broadcastSocket.joinGroup(group);
+
                 byte[] buffer = new byte[256];
                 DatagramPacket packet = new DatagramPacket(buffer, buffer.length);
                 System.out.println("Listening for server broadcasts...");
@@ -76,8 +76,9 @@ public class Client implements Runnable {
                     System.out.println("Discovered server broadcast: " + message);
 
                     if (message.startsWith("SERVER_IP:")) {
+//                        System.out.println(availableServers);
                         availableServers.add(message);
-                        System.out.println(message);
+//                        System.out.println(message);
                     }
                 }
             } catch (IOException e) {
@@ -142,7 +143,7 @@ public class Client implements Runnable {
 
 
 
-//        public void sendFile(File file) {
+    //        public void sendFile(File file) {
 //        new Thread(() -> {
 //            try {
 //                if (socket.isConnected()) {

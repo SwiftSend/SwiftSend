@@ -1,17 +1,27 @@
 package org.swiftsend.socket;
 
+import javafx.application.Platform;
+import javafx.scene.Scene;
+import javafx.scene.control.ProgressBar;
+import javafx.scene.layout.StackPane;
+import javafx.stage.Stage;
+import javafx.stage.StageStyle;
+
 import java.io.*;
+import java.net.DatagramPacket;
+import java.net.DatagramSocket;
 import java.net.Socket;
 import java.nio.file.Files;
 import java.nio.file.Paths;
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.net.DatagramSocket;
-import java.net.DatagramPacket;
 
+import org.swiftsend.UI.NotificationController;
 
 public class Client implements Runnable {
+
+    private NotificationController notificationController;
+
 
     private int serverPort;
     private Socket socket;
@@ -22,17 +32,19 @@ public class Client implements Runnable {
     private static final HashSet<String> availableServers = new HashSet<>();
 
     private static final String RECEIVED_FILES_FOLDER = "SwiftSend/received_files";
+    private Stage progressStage;
+    private ProgressBar progressBar;
 
     public Client(String username) throws IOException {
         this.username = username;
+//        this.notificationController = new NotificationController(); // Initialize the NotificationController
         Files.createDirectories(Paths.get(RECEIVED_FILES_FOLDER));
         System.out.println("Client " + username + " started");
     }
-
     public void start() {
         new Thread(this).start();
-//        listenForServerBroadcast();
     }
+
 
     @Override
     public void run() {
@@ -45,6 +57,9 @@ public class Client implements Runnable {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+    }
+    public static HashSet<String> getAvailableServers() {
+        return availableServers;
     }
 
     public void listenForServerBroadcast() {
@@ -71,10 +86,6 @@ public class Client implements Runnable {
         }).start();
     }
 
-    public static HashSet<String> getAvailableServers() {
-        return availableServers;
-    }
-
     public void connectToServer(String serverIP, int port) throws IOException {
         this.socket = new Socket(serverIP, port);
         this.input = new DataInputStream(socket.getInputStream());
@@ -82,15 +93,17 @@ public class Client implements Runnable {
     }
 
     public void sendFile(File file) {
-        new Thread(()->{
+        // Show the progress bar window
+        showProgressBar(file.getName(), file.length());
 
+        new Thread(() -> {
             try {
                 if (socket.isConnected()) {
-
                     if (!file.exists()) {
                         System.out.println("File not found, please try again.");
                         return;
                     }
+
                     output.writeUTF(username);
                     output.writeUTF(file.getName());
                     output.writeLong(file.length());
@@ -98,20 +111,137 @@ public class Client implements Runnable {
                     try (FileInputStream fis = new FileInputStream(file)) {
                         byte[] buffer = new byte[4096];
                         int bytesRead;
+                        long bytesSent = 0;
 
                         while ((bytesRead = fis.read(buffer)) != -1) {
-                            System.out.println("!!!!");
                             output.write(buffer, 0, bytesRead);
+                            bytesSent += bytesRead;
+
+                            // Update the progress bar with the progress
+                            double progress = (double) bytesSent / file.length();
+                            updateProgressBar(progress);
                         }
                         System.out.println("File sent successfully.");
                     }
+
                     output.flush();
                 }
             } catch (IOException e) {
                 e.printStackTrace();
+            } finally {
+                // Close the progress bar after sending the file
+                closeProgressBar();
             }
         }).start();
     }
+
+
+
+
+
+
+
+
+//        public void sendFile(File file) {
+//        new Thread(() -> {
+//            try {
+//                if (socket.isConnected()) {
+//                    if (!file.exists()) {
+//                        System.out.println("File not found, please try again.");
+//                        return;
+//                    }
+//                    output.writeUTF(username);
+//                    output.writeUTF(file.getName());
+//                    output.writeLong(file.length());
+//
+//                    try (FileInputStream fis = new FileInputStream(file)) {
+//                        byte[] buffer = new byte[4096];
+//                        int bytesRead;
+//                        while ((bytesRead = fis.read(buffer)) != -1) {
+//                            output.write(buffer, 0, bytesRead);
+//                        }
+//                        System.out.println("File sent successfully.");
+////                        Platform.runLater(() -> notificationController.showToast("File sent successfully!", 3000));
+//                    }
+//                    output.flush();
+//                }
+//            } catch (IOException e) {
+//                e.printStackTrace();
+//            }
+//        }).start();
+//    }
+    private void showProgressBar(String fileName, long totalFileSize) {
+//         Create and show the progress bar window
+        Platform.runLater(() -> {
+            progressStage = new Stage();
+            progressStage.initStyle(StageStyle.UTILITY);
+            progressBar = new ProgressBar(0);
+            progressBar.setMaxWidth(400);
+            StackPane root = new StackPane();
+            root.getChildren().add(progressBar);
+            Scene scene = new Scene(root, 450, 100);
+
+            progressStage.setScene(scene);
+            progressStage.setTitle("Sending file: " + fileName);
+            progressStage.show();
+        });
+    }
+
+    private void updateProgressBar(double progress) {
+//         Update the progress bar with the given progress value
+        Platform.runLater(() -> progressBar.setProgress(progress));
+    }
+
+    private void closeProgressBar() {
+        // Close the progress bar window when file sending is complete
+        Platform.runLater(() -> {
+            if (progressStage != null) {
+                progressStage.close();
+            }
+        });
+    }
+
+//    public void listenForFile() {
+//        new Thread(() -> {
+//            try {
+//                while (socket.isConnected()) {
+//                    String messageType = input.readUTF();
+//
+//                    if ("MESSAGE".equals(messageType)) {
+//                        String message = input.readUTF();
+//                        System.out.println(message);
+//                    } else if ("FILE".equals(messageType)) {
+//                        String fileName = input.readUTF();
+//                        long fileSize = input.readLong();
+//
+//                        File receivedFile = new File(RECEIVED_FILES_FOLDER, fileName);
+//
+//                        try (FileOutputStream fos = new FileOutputStream(receivedFile);
+//                             BufferedOutputStream bos = new BufferedOutputStream(fos)) {
+//
+//                            byte[] buffer = new byte[4096];
+//                            int bytesRead;
+//                            long remaining = fileSize;
+//
+//                            while (remaining > 0 && (bytesRead = input.read(buffer, 0, (int) Math.min(buffer.length, remaining))) != -1) {
+//                                bos.write(buffer, 0, bytesRead);
+//                                remaining -= bytesRead;
+//                            }
+//
+//                            bos.flush();
+//                            output.flush();
+//                            System.out.println("File received successfully: " + fileName);
+//                        }
+//                    }
+//                }
+//            } catch (EOFException e) {
+//                System.out.println("Connection closed by server.");
+//            } catch (IOException e) {
+//                e.printStackTrace();
+//            }
+//        }).start();
+//    }
+
 
     public void listenForFile() {
         new Thread(() -> {
@@ -125,26 +255,21 @@ public class Client implements Runnable {
                     } else if ("FILE".equals(messageType)) {
                         String fileName = input.readUTF();
                         long fileSize = input.readLong();
-
                         File receivedFile = new File(RECEIVED_FILES_FOLDER, fileName);
 
                         try (FileOutputStream fos = new FileOutputStream(receivedFile);
                              BufferedOutputStream bos = new BufferedOutputStream(fos)) {
-
                             byte[] buffer = new byte[4096];
                             int bytesRead;
                             long remaining = fileSize;
-
-
                             while (remaining > 0 && (bytesRead = input.read(buffer, 0, (int) Math.min(buffer.length, remaining))) != -1) {
                                 bos.write(buffer, 0, bytesRead);
                                 remaining -= bytesRead;
                             }
-
-
                             bos.flush();
                             output.flush();
                             System.out.println("File received successfully: " + fileName);
+                            Platform.runLater(() -> notificationController.showToast("File received successfully!", 3000));
                         }
                     }
                 }
@@ -155,6 +280,4 @@ public class Client implements Runnable {
             }
         }).start();
     }
-
-
 }

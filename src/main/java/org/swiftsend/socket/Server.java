@@ -10,7 +10,7 @@ import java.net.Socket;
 public class Server implements Runnable {
 
     private ServerSocket serverSocket;
-    private int port = 8080;
+    private int port = 5000;
     private static final int BROADCAST_PORT = 8888;
 
     public Server() {

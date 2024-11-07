@@ -33,6 +33,8 @@ public class JoinRoomController {
     }
 
 
+
+
     public void handleJoinRoom(ActionEvent event) throws IOException {
         FXMLLoader loader = new FXMLLoader(MainApplication.class.getResource("radar-view.fxml"));
         root = loader.load();

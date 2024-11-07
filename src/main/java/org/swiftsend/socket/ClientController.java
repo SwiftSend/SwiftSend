@@ -37,7 +37,7 @@ public class ClientController implements Runnable {
 
                 broadcast(recipientUsername+" send file");
                 for (ClientController client : clients) {
-                    if (!client.username.equals(username)) {
+                    if (!client.username.equals(recipientUsername)) {
                         client.output.writeUTF("FILE");
                         client.output.writeUTF(fileName);
                         client.output.writeLong(fileSize);

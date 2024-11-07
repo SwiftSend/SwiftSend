@@ -1,7 +1,10 @@
 package org.swiftsend.UI;
 
 import javafx.animation.ScaleTransition;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -9,21 +12,16 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Pane;
 import javafx.scene.shape.Circle;
 import javafx.stage.Stage;
 import javafx.util.Duration;
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
-import javafx.event.EventHandler;
-import javafx.scene.input.MouseEvent;
 import org.swiftsend.MainApplication;
 import org.swiftsend.socket.Client;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.List;
 
 public class RadarController {
 
@@ -33,9 +31,12 @@ public class RadarController {
     @FXML
     private Circle circle1, circle2, circle3, circle4;
 
+    @FXML
+    private Button refreshButton;
+
     private Client client;
     private String username;
-    private HashSet<String> s=new HashSet<>();
+    private HashSet<String> s = new HashSet<>();
 
     // Observable list to hold and refresh the labels
     private ObservableList<Label> labelList = FXCollections.observableArrayList();
@@ -47,29 +48,37 @@ public class RadarController {
         animateCircle(circle3, 2.0);
         animateCircle(circle4, 2.5);
 
-        // Add labels dynamically
-//        addLabels();
-
         // Bind labels to the radarPane
         radarPane.getChildren().addAll(labelList);
     }
 
-    private void getServers(){
-        s=client.getAvailableServers();
+    private void getServers() {
+        s = client.getAvailableServers();
     }
-    public void radarInit(ActionEvent event, String username, Client client){
-        this.client=client;
-        this.username=username;
+
+    public void radarInit(ActionEvent event, String username, Client client) {
+        this.client = client;
+        this.username = username;
         getServers();
         addLabels(event);
     }
 
-    // Method to add labels dynamically to the radar pane
+    // Method to add labels dynamically around the radar pane in a circular layout
     private void addLabels(ActionEvent event) {
-        // Create label objects and position them around the radar
-        for(String str:s){
-            Label box1 = createLabel(event, str, 370, 200);
-            labelList.add(box1);
+        int totalLabels = s.size();
+        double radius = 150;  // Adjust radius as needed based on radar size
+        double centerX = radarPane.getWidth() / 2;
+        double centerY = radarPane.getHeight() / 2;
+        double angleIncrement = 360.0 / totalLabels;
+
+        int index = 0;
+        for (String str : s) {
+            double angle = Math.toRadians(angleIncrement * index);  // Convert angle to radians
+            double x = centerX + radius * Math.cos(angle) - 30;  // Subtract half the label width for centering
+            double y = centerY + radius * Math.sin(angle) - 10;  // Subtract half the label height for centering
+            Label box = createLabel(event, str, x, y);
+            labelList.add(box);
+            index++;
         }
     }
 
@@ -85,7 +94,7 @@ public class RadarController {
             @Override
             public void handle(MouseEvent e) {
                 try {
-                    onLabelClick(event,label);  // Handle the click on this label
+                    onLabelClick(event, label);  // Handle the click on this label
                 } catch (IOException ex) {
                     throw new RuntimeException(ex);
                 }
@@ -96,27 +105,24 @@ public class RadarController {
     }
 
     // Event handler when a label is clicked
-    private void onLabelClick(ActionEvent event,Label label) throws IOException {
-        System.out.println("Clicked: " + label.getText()); // You can implement any functionality here
-        String str=label.getText();
-            String p[]=str.split(":");
-            client.connectToServer(p[1],Integer.parseInt(p[2]));
+    private void onLabelClick(ActionEvent event, Label label) throws IOException {
+        System.out.println("Clicked: " + label.getText());
+        String str = label.getText();
+        String[] p = str.split(":");
+        client.connectToServer(p[1], Integer.parseInt(p[2]));
+
         FXMLLoader loader = new FXMLLoader(MainApplication.class.getResource("room-view.fxml"));
         Parent root = loader.load();
 
-        Client client = new Client(username);
-        client.listenForServerBroadcast();
-
-        // Get the controller instance associated with room-view.fxml
         RoomController roomController = loader.getController();
-        roomController.roomInit(username,client);
+        roomController.roomInit(username, client);
 
-        Stage stage = (Stage)((Node) event.getSource()).getScene().getWindow();
+        Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
         Scene scene = new Scene(root);
         stage.setScene(scene);
         stage.show();
-//            client.start();
-        label.setStyle("-fx-border-color: red; -fx-padding: 5; -fx-background-color: yellow;"); // Change style on click
+
+        label.setStyle("-fx-border-color: red; -fx-padding: 5; -fx-background-color: yellow;");
     }
 
     // Method to animate radar circles
@@ -132,31 +138,7 @@ public class RadarController {
     }
 
     // Method to refresh the labels
-//    public void refreshLabels() {
-//        // Store references to the circles
-//        Circle[] circles = {circle1, circle2, circle3, circle4};
-//
-//        // Clear the existing labels
-//        labelList.clear();
-//        addLabels();
-//
-//        // Clear all children from the radarPane
-//        radarPane.getChildren().clear();
-//
-//        // Re-add the circles back to the radarPane
-//        radarPane.getChildren().addAll(circles);
-//
-//        // Add the refreshed list of labels
-//        radarPane.getChildren().addAll(labelList);
-//    }
-
-
-    // Method to refresh the labels
-    @FXML
-    private Button refreshButton;
-
     public void refreshLabels(ActionEvent event) {
-        // Store references to the circles
         Circle[] circles = {circle1, circle2, circle3, circle4};
 
         // Clear the existing labels
@@ -175,7 +157,4 @@ public class RadarController {
         // Add the refreshed list of labels
         radarPane.getChildren().addAll(labelList);
     }
-
-
-
 }

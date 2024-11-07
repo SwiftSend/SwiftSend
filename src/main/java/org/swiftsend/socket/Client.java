@@ -35,7 +35,7 @@ public class Client implements Runnable {
 
     public Client(String username) throws IOException {
         this.username = username;
-//        this.notificationController = new NotificationController(); // Initialize the NotificationController
+        this.notificationController = new NotificationController(); // Initialize the NotificationController
         Files.createDirectories(Paths.get(RECEIVED_FILES_FOLDER));
         System.out.println("Client " + username + " started");
     }
@@ -93,10 +93,53 @@ public class Client implements Runnable {
         this.output = new DataOutputStream(socket.getOutputStream());
     }
 
+//    public void sendFile(File file) {
+//        // Show the progress bar window
+//        showProgressBar(file.getName(), file.length());
+//
+//        new Thread(() -> {
+//            try {
+//                if (socket.isConnected()) {
+//                    if (!file.exists()) {
+//                        System.out.println("File not found, please try again.");
+//                        return;
+//                    }
+//
+//                    output.writeUTF(username);
+//                    output.writeUTF(file.getName());
+//                    output.writeLong(file.length());
+//
+//                    try (FileInputStream fis = new FileInputStream(file)) {
+//                        byte[] buffer = new byte[4096];
+//                        int bytesRead;
+//                        long bytesSent = 0;
+//
+//                        while ((bytesRead = fis.read(buffer)) != -1) {
+//                            output.write(buffer, 0, bytesRead);
+//                            bytesSent += bytesRead;
+//
+//                            // Update the progress bar with the progress
+//                            double progress = (double) bytesSent / file.length();
+//                            updateProgressBar(progress);
+//                        }
+//                        System.out.println("File sent successfully.");
+//                    }
+//
+//                    output.flush();
+//                }
+//            } catch (IOException e) {
+//                e.printStackTrace();
+//            } finally {
+//                // Close the progress bar after sending the file
+//                closeProgressBar();
+//            }
+//        }).start();
+//    }
+
+
     public void sendFile(File file) {
         // Show the progress bar window
         showProgressBar(file.getName(), file.length());
-
         new Thread(() -> {
             try {
                 if (socket.isConnected()) {
@@ -104,7 +147,6 @@ public class Client implements Runnable {
                         System.out.println("File not found, please try again.");
                         return;
                     }
-
                     output.writeUTF(username);
                     output.writeUTF(file.getName());
                     output.writeLong(file.length());
@@ -112,19 +154,17 @@ public class Client implements Runnable {
                     try (FileInputStream fis = new FileInputStream(file)) {
                         byte[] buffer = new byte[4096];
                         int bytesRead;
-                        long bytesSent = 0;
-
+                        long bytesSent = 0; // Initialize bytesSent
                         while ((bytesRead = fis.read(buffer)) != -1) {
                             output.write(buffer, 0, bytesRead);
-                            bytesSent += bytesRead;
-
+                            bytesSent += bytesRead; // Update bytesSent
                             // Update the progress bar with the progress
                             double progress = (double) bytesSent / file.length();
                             updateProgressBar(progress);
                         }
                         System.out.println("File sent successfully.");
+                        Platform.runLater(() -> notificationController.showToast("File sent successfully!", 3000));
                     }
-
                     output.flush();
                 }
             } catch (IOException e) {
@@ -141,9 +181,9 @@ public class Client implements Runnable {
 
 
 
-
-
-    //        public void sendFile(File file) {
+//            public void sendFile(File file) {
+//                //        // Show the progress bar window
+//        showProgressBar(file.getName(), file.length());
 //        new Thread(() -> {
 //            try {
 //                if (socket.isConnected()) {
@@ -160,14 +200,21 @@ public class Client implements Runnable {
 //                        int bytesRead;
 //                        while ((bytesRead = fis.read(buffer)) != -1) {
 //                            output.write(buffer, 0, bytesRead);
+//                            // Update the progress bar with the progress
+//                            Object bytesSent = null;
+//                            double progress = (double) bytesSent / file.length();
+//                            updateProgressBar(progress);
 //                        }
 //                        System.out.println("File sent successfully.");
-////                        Platform.runLater(() -> notificationController.showToast("File sent successfully!", 3000));
+//                        Platform.runLater(() -> notificationController.showToast("File sent successfully!", 3000));
 //                    }
 //                    output.flush();
 //                }
 //            } catch (IOException e) {
 //                e.printStackTrace();
+//            }finally {
+////                // Close the progress bar after sending the file
+//                closeProgressBar();
 //            }
 //        }).start();
 //    }

@@ -11,10 +11,19 @@ import java.io.*;
 import java.net.*;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.security.InvalidAlgorithmParameterException;
+import java.security.InvalidKeyException;
+import java.security.NoSuchAlgorithmException;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 
 import org.swiftsend.UI.NotificationController;
+import org.swiftsend.utils.Encryptor;
+
+import javax.crypto.BadPaddingException;
+import javax.crypto.IllegalBlockSizeException;
+import javax.crypto.NoSuchPaddingException;
 
 public class Client implements Runnable {
 
@@ -26,6 +35,7 @@ public class Client implements Runnable {
     private DataInputStream input;
     private DataOutputStream output;
     private String username;
+    private String key = "AbhishekAbhishek";
     private static final int BROADCAST_PORT = 8888;
     private static final HashSet<String> availableServers = new HashSet<>();
 
@@ -154,14 +164,16 @@ public class Client implements Runnable {
                     try (FileInputStream fis = new FileInputStream(file)) {
                         byte[] buffer = new byte[4096];
                         int bytesRead;
-                        long bytesSent = 0; // Initialize bytesSent
+                        long bytesSent = 0;
                         while ((bytesRead = fis.read(buffer)) != -1) {
                             output.write(buffer, 0, bytesRead);
+
                             bytesSent += bytesRead; // Update bytesSent
                             // Update the progress bar with the progress
                             double progress = (double) bytesSent / file.length();
                             updateProgressBar(progress);
                         }
+
                         System.out.println("File sent successfully.");
                         Platform.runLater(() -> notificationController.showToast("File sent successfully!", 3000));
                     }
@@ -307,13 +319,18 @@ public class Client implements Runnable {
 
                         try (FileOutputStream fos = new FileOutputStream(receivedFile);
                              BufferedOutputStream bos = new BufferedOutputStream(fos)) {
+
                             byte[] buffer = new byte[4096];
                             int bytesRead;
                             long remaining = fileSize;
-                            while (remaining > 0 && (bytesRead = input.read(buffer, 0, (int) Math.min(buffer.length, remaining))) != -1) {
+
+                            while (remaining>0 && (bytesRead=input.read(buffer,0,(int)Math.min(buffer.length,remaining)))!=1) {
                                 bos.write(buffer, 0, bytesRead);
-                                remaining -= bytesRead;
+                                remaining-=bytesRead;
+
                             }
+
+
                             bos.flush();
                             output.flush();
                             System.out.println("File received successfully: " + fileName);

@@ -14,6 +14,7 @@ import org.swiftsend.socket.Client;
 import org.swiftsend.socket.Server;
 
 import java.io.IOException;
+import java.net.InetAddress;
 import java.util.Objects;
 
 public class CreateRoomController {
@@ -39,24 +40,25 @@ public class CreateRoomController {
         System.out.println("Server created");
         server.start();
 
-        FXMLLoader loader = new FXMLLoader(MainApplication.class.getResource("radar-view.fxml"));
+        FXMLLoader loader = new FXMLLoader(MainApplication.class.getResource("room-view.fxml"));
         root = loader.load();
         // Start the client after the server is running
         Client client = new Client(username.getText());
-        client.listenForServerBroadcast();
+        //client.listenForServerBroadcast();
+        String myIPAddress = InetAddress.getLocalHost().getHostAddress();
+        
+        client.connectToServer(myIPAddress,5000);
 
-        RadarController radarController= loader.getController();
-        radarController.radarInit(event,username.getText(),client);
 
-
-
-        // Get the controller instance associated with room-view.fxml
-//        RoomController roomController = loader.getController();
-//        roomController.roomInit(username.getText(), client);  // Pass the client instance
+        //Get the controller instance associated with room-view.fxml
+        RoomController roomController = loader.getController();
+        roomController.roomInit(username.getText(), client);  // Pass the client instance
 
         stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
         scene = new Scene(root);
         stage.setScene(scene);
         stage.show();
     }
+
+
 }

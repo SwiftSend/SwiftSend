@@ -50,7 +50,7 @@ public class JoinRoomController {
         String[] ipSegments = myIPAddress.split("\\."); // Split IP by '.'
         String lastTwoSegments = ipSegments[2] + ipSegments[3];
 
-        String fullUsername = username.getText() + ": " + lastTwoSegments;
+        String fullUsername = username.getText() + "_" + lastTwoSegments;
         Client client = new Client(fullUsername,this.primaryStage);
         client.listenForServerBroadcast();
 

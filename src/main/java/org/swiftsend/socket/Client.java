@@ -86,16 +86,6 @@ public class Client implements Runnable {
         }
     }
     public HashSet<String> getAvailableServers() {
-        HashSet<String> removedServers = new HashSet<>();
-        for (String server : availableServers) {
-            String p[]=server.split(":");
-            if(!isServerAvailable(p[1], Integer.parseInt(p[2]))) {
-                removedServers.add(server);
-            }
-        }
-        for(String server : removedServers) {
-            availableServers.remove(server);
-        }
         return availableServers;
     }
 

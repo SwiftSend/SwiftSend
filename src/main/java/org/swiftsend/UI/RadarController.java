@@ -211,6 +211,7 @@ public class RadarController {
             label.setStyle("-fx-border-color: red; -fx-padding: 5; -fx-background-color: yellow;");
         } else {
             System.out.println("Server is unavailable. Please try again later.");
+            new NotificationController().showToast("Server is unavailable. Please Refresh",1000);
 
         }
     }

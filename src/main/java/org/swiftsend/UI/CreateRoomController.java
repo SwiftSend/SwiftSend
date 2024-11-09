@@ -48,7 +48,7 @@ public class CreateRoomController {
         String[] ipSegments = myIPAddress.split("\\.");
         String lastTwoSegments = ipSegments[2] + ipSegments[3];
 
-        String fullUsername = username.getText() + ": " + lastTwoSegments;
+        String fullUsername = username.getText() + "_" + lastTwoSegments;
 
         Server server = new Server(fullUsername);
         System.out.println("Server created");

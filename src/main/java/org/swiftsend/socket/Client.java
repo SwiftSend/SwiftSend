@@ -188,10 +188,10 @@ public class Client implements Runnable {
 
 
     private void showProgressBar(String fileName, long totalFileSize) {
-//         Create and show the progress bar window
         Platform.runLater(() -> {
             progressStage = new Stage();
             progressStage.initStyle(StageStyle.UTILITY);
+            progressStage.setAlwaysOnTop(true);
             progressBar = new ProgressBar(0);
             progressBar.setMaxWidth(400);
             StackPane root = new StackPane();

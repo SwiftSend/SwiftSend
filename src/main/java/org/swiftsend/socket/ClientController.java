@@ -23,13 +23,12 @@ public class ClientController implements Runnable {
     private DataInputStream input;
     private DataOutputStream output;
     private String username;
-    private Stage acceptClientStage;
 
 
     private void acceptClient(String username) {
 //         Create and show the progress bar window
         Platform.runLater(() -> {
-            acceptClientStage = new Stage();
+            Stage acceptClientStage = new Stage();
             acceptClientStage.initStyle(StageStyle.UTILITY);
             Label msg=new Label("Do you want to add "+username+"?");
             Button acceptBtn=new Button("Accept");
@@ -159,7 +158,7 @@ public class ClientController implements Runnable {
                 try {
                         client.output.writeUTF("ALERT");
                         client.output.writeUTF(serverUsername);
-                        client.output.writeUTF("Server is closing. You will be redirected to the Home screen in 3 seconds.");
+                        client.output.writeUTF("Server is closed");
                         client.output.flush();
                 } catch (IOException e) {
                     e.printStackTrace();

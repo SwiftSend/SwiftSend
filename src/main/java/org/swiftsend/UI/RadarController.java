@@ -1,6 +1,7 @@
 package org.swiftsend.UI;
 
 import javafx.animation.ScaleTransition;
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -20,6 +21,8 @@ import javafx.stage.Stage;
 import javafx.util.Duration;
 import org.swiftsend.MainApplication;
 import org.swiftsend.socket.Client;
+import java.net.Socket;
+import java.net.InetSocketAddress;
 
 import java.io.IOException;
 import java.util.HashSet;
@@ -41,6 +44,7 @@ public class RadarController {
     private Client client;
     private String username;
     private HashSet<String> s = new HashSet<>();
+    private final NotificationController notificationController;
 
     // Observable list to hold and refresh the labels
     private ObservableList<Label> labelList = FXCollections.observableArrayList();
@@ -48,6 +52,10 @@ public class RadarController {
     private Stage stage;
     private Scene scene;
     private Parent root;
+
+    public RadarController() {
+        this.notificationController = new NotificationController(); // Initialize the NotificationController
+    }
 
     public void goHomeHandler(MouseEvent event) throws IOException {
         root = FXMLLoader.load(Objects.requireNonNull(MainApplication.class.getResource("main-view.fxml")));
@@ -69,7 +77,6 @@ public class RadarController {
     }
 
     private void getServers() {
-
         s = new HashSet<>(client.getAvailableServers());
 
     }
@@ -82,6 +89,7 @@ public class RadarController {
 
     // Method to add labels dynamically around the radar pane in a circular layout
     private void addLabels(ActionEvent event) {
+
         getServers();
         System.out.println(s);
         int totalLabels = s.size();
@@ -148,26 +156,42 @@ public class RadarController {
         return label;
     }
 
-    // Event handler when a label is clicked
+    private boolean isServerAvailable(String host, int port) {
+        try (Socket socket = new Socket()) {
+            socket.connect(new InetSocketAddress(host, port), 2000); // 2000 ms timeout
+            return true; // Server is available
+        } catch (IOException e) {
+            return false; // Server is not available
+        }
+    }
+
     private void onLabelClick(ActionEvent event, Label label) throws IOException {
         String fullText = (String) label.getUserData(); // Retrieve the original full text
         System.out.println("Clicked: " + fullText);
 
         String[] p = fullText.split(":");
-        client.connectToServer(p[1], Integer.parseInt(p[2]));
+        String host = p[1];
+        int port = Integer.parseInt(p[2]);
 
-        FXMLLoader loader = new FXMLLoader(MainApplication.class.getResource("room-view.fxml"));
-        Parent root = loader.load();
+        if (isServerAvailable(host, port)) {
+            client.connectToServer(host, port);
 
-        RoomController roomController = loader.getController();
-        roomController.roomInit(username, client, null);
+            FXMLLoader loader = new FXMLLoader(MainApplication.class.getResource("room-view.fxml"));
+            Parent root = loader.load();
 
-        Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-        Scene scene = new Scene(root);
-        stage.setScene(scene);
-        stage.show();
+            RoomController roomController = loader.getController();
+            roomController.roomInit(username, client, null);
 
-        label.setStyle("-fx-border-color: red; -fx-padding: 5; -fx-background-color: yellow;");
+            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+            Scene scene = new Scene(root);
+            stage.setScene(scene);
+            stage.show();
+
+            label.setStyle("-fx-border-color: red; -fx-padding: 5; -fx-background-color: yellow;");
+        } else {
+            System.out.println("Server is unavailable. Please try again later.");
+
+        }
     }
 
     // Method to animate radar circles
@@ -189,6 +213,8 @@ public class RadarController {
 
         // Refresh the labels
         labelList.clear();
+        int x=0;
+
         addLabels(event); // Adds the updated list of labels
 
         // Add the refreshed list of labels to radarPane

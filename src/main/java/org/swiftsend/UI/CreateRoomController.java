@@ -43,7 +43,7 @@ public class CreateRoomController {
         FXMLLoader loader = new FXMLLoader(MainApplication.class.getResource("room-view.fxml"));
         root = loader.load();
         // Start the client after the server is running
-        Client client = new Client(username.getText());
+        Client client = new Client(username.getText(),stage);
         //client.listenForServerBroadcast();
         String myIPAddress = InetAddress.getLocalHost().getHostAddress();
         

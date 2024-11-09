@@ -1,20 +1,69 @@
 <?xml version="1.0" encoding="UTF-8"?>
+
 <?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.shape.*?>
+<?import javafx.scene.text.*?>
 
-<AnchorPane xmlns="http://javafx.com/javafx/17.0.2-ea" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.swiftsend.UI.RadarController">
-    <!-- Centered StackPane for radar animation -->
-    <StackPane fx:id="centeredStack" prefWidth="400" prefHeight="400" AnchorPane.topAnchor="0.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0">
-        <Pane fx:id="radarPane" maxHeight="400" maxWidth="400" minHeight="200" minWidth="200">
-            <!-- Concentric circles for radar -->
-            <Circle fx:id="circle1" centerX="200" centerY="200" fill="transparent" radius="50" stroke="black" strokeWidth="2" />
-            <Circle fx:id="circle2" centerX="200" centerY="200" fill="transparent" radius="100" stroke="black" strokeWidth="2" />
-            <Circle fx:id="circle3" centerX="200" centerY="200" fill="transparent" radius="150" stroke="black" strokeWidth="2" />
-            <Circle fx:id="circle4" centerX="200" centerY="200" fill="transparent" radius="200" stroke="black" strokeWidth="2" />
+<AnchorPane fx:id="radarPane" prefHeight="750.0" prefWidth="1200.0" style="-fx-background-color: #f0ece5;" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.swiftsend.UI.RadarController">
+    <children>
+        <VBox alignment="CENTER" spacing="30" AnchorPane.bottomAnchor="50.0" AnchorPane.leftAnchor="50.0" AnchorPane.rightAnchor="50.0" AnchorPane.topAnchor="50.0">
+            <children>
+                <!-- Header section with logo and title -->
+                <HBox alignment="CENTER" spacing="20">
+                    <children>
+                        <ImageView fitHeight="80.0" fitWidth="130.0" onMouseClicked="#goHomeHandler" pickOnBounds="true" preserveRatio="true">
+                            <image>
+                                <Image url="@assets/swift.png" />
+                            </image>
+                        </ImageView>
+                        <Text fill="#161a30" style="-fx-font-family: 'Matura MT Script Capitals'; -fx-font-size: 69;" text="Select Room">
+                            <font>
+                                <Font size="69.0" />
+                            </font>
+                        </Text>
+                    </children>
+                </HBox>
 
-            <!-- Button to refresh labels, positioned in the center of the radar -->
-            <Button fx:id="refreshButton" onAction="#refreshLabels" layoutX="174.0" layoutY="188.0" mnemonicParsing="false" text="Refresh" />
-        </Pane>
-    </StackPane>
+                <!-- Main GridPane containing radar and button -->
+                <GridPane hgap="20" style="-fx-background-color: #474663; -fx-background-radius: 20px;" vgap="5" VBox.vgrow="ALWAYS">
+                    <columnConstraints>
+                        <ColumnConstraints hgrow="ALWAYS" />
+                        <ColumnConstraints hgrow="SOMETIMES" />
+                        <ColumnConstraints hgrow="ALWAYS" />
+                    </columnConstraints>
+                    <rowConstraints>
+                        <RowConstraints vgrow="ALWAYS" />
+                    </rowConstraints>
+                    <children>
+                        <!-- VBox to center align components vertically in GridPane -->
+                        <VBox alignment="CENTER" spacing="20" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                            <children>
+                                <!-- Centered StackPane for radar animation and refresh button -->
+                                <StackPane fx:id="centeredStack" prefWidth="300" prefHeight="300" maxWidth="300" maxHeight="300">
+                                    <!-- Concentric circles for radar -->
+                                    <Circle fx:id="circle1" centerX="150" centerY="150" fill="transparent" radius="40" stroke="#b6bbc4" strokeWidth="2" />
+                                    <Circle fx:id="circle2" centerX="150" centerY="150" fill="transparent" radius="80" stroke="#b6bbc4" strokeWidth="2" />
+                                    <Circle fx:id="circle3" centerX="150" centerY="150" fill="transparent" radius="120" stroke="#b6bbc4" strokeWidth="2" />
+                                    <Circle fx:id="circle4" centerX="150" centerY="150" fill="transparent" radius="140" stroke="#b6bbc4" strokeWidth="2" />
+
+                                    <!-- Centered Refresh Button with Icon -->
+                                    <Button fx:id="refreshButton" onAction="#refreshLabels" style="-fx-background-radius: 50%; -fx-background-color: transparent;">
+                                        <graphic>
+                                            <ImageView fitHeight="30" fitWidth="30" pickOnBounds="true" preserveRatio="true">
+                                                <image>
+                                                    <Image url="@assets/refresh_icon.png" />
+                                                </image>
+                                            </ImageView>
+                                        </graphic>
+                                    </Button>
+                                </StackPane>
+                            </children>
+                        </VBox>
+                    </children>
+                </GridPane>
+            </children>
+        </VBox>
+    </children>
 </AnchorPane>

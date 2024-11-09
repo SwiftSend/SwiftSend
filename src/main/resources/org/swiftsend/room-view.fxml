@@ -62,9 +62,11 @@
                 <Text fill="#b6bbc4" style="-fx-font-family: 'TektonPro-BoldCond'; -fx-font-size: 30;" text="Received Files" AnchorPane.leftAnchor="220.0" AnchorPane.topAnchor="120.0" />
 
                 <!-- Scrollable Area for Received Files -->
-                <ScrollPane prefHeight="450.0" prefWidth="600.0" style="-fx-background: #ffffff; -fx-background-radius: 20px;" AnchorPane.bottomAnchor="20.0" AnchorPane.leftAnchor="20.0" AnchorPane.rightAnchor="20.0" AnchorPane.topAnchor="160.0">
-               <content>
-               </content></ScrollPane>
+                <ScrollPane prefHeight="450.0" prefWidth="600.0"
+                            style="-fx-background: #ffffff; -fx-background-radius: 20px;" AnchorPane.bottomAnchor="20.0"
+                            AnchorPane.leftAnchor="20.0" AnchorPane.rightAnchor="20.0" AnchorPane.topAnchor="160.0">
+                    <VBox fx:id="fileListContainer" spacing="10.0" style="-fx-padding: 10;"/>
+                </ScrollPane>
             </children>
         </AnchorPane>
     </items>

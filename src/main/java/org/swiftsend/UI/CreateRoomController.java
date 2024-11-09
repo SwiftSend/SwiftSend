@@ -52,7 +52,7 @@ public class CreateRoomController {
 
         //Get the controller instance associated with room-view.fxml
         RoomController roomController = loader.getController();
-        roomController.roomInit(username.getText(), client);  // Pass the client instance
+        roomController.roomInit(username.getText(), client, server);  // Pass the client instance
 
         stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
         scene = new Scene(root);

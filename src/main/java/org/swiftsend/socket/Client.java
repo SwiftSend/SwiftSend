@@ -16,6 +16,7 @@ import java.util.HashSet;
 import java.util.List;
 
 import org.swiftsend.UI.NotificationController;
+import org.swiftsend.UI.RoomController;
 import org.swiftsend.utils.Encryptor;
 
 
@@ -23,6 +24,7 @@ public class Client implements Runnable {
 
     private final NotificationController notificationController;
 
+    private RoomController roomController;
 
     private int serverPort;
     private Socket socket;
@@ -45,7 +47,9 @@ public class Client implements Runnable {
         Files.createDirectories(Paths.get(TEMP_FILES_FOLDER));
         System.out.println("Client " + username + " started");
     }
-    public void start() {
+    public void start(RoomController roomController) {
+        this.roomController=roomController;
+        roomController.showFiles();
         new Thread(this).start();
     }
 
@@ -53,10 +57,10 @@ public class Client implements Runnable {
     @Override
     public void run() {
         try {
-            if (socket != null && socket.isConnected()) {
+            if (socket != null && socket.isClosed() == false) {
                 output.writeUTF(username);
                 output.flush();
-                listenForFile();
+                listen();
             }
         } catch (IOException e) {
             throw new RuntimeException(e);
@@ -212,7 +216,7 @@ public class Client implements Runnable {
 
 
 
-    public void listenForFile() {
+    public void listen() {
         new Thread(() -> {
             try {
                 while (socket.isConnected()) {
@@ -221,7 +225,9 @@ public class Client implements Runnable {
                     if ("MESSAGE".equals(messageType)) {
                         String message = input.readUTF();
                         System.out.println(message);
-                    } else if ("FILE".equals(messageType)) {
+                    } else if(messageType.equals("ALERT SELF")){
+                        this.socket.close();
+                    }else if ("FILE".equals(messageType)) {
                         String fileName = input.readUTF();
                         long fileSize = input.readLong();
                         File receivedFile = new File(TEMP_FILES_FOLDER, fileName);
@@ -248,6 +254,11 @@ public class Client implements Runnable {
 
                             System.out.println("File received successfully: " + fileName);
                             Platform.runLater(() -> notificationController.showToast("File received successfully!", 3000));
+
+                            Platform.runLater(() -> roomController.updateReceivedFilesList());
+
+
+
                         }
                     }
                 }

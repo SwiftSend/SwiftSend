@@ -90,7 +90,6 @@ public class ClientController implements Runnable {
         broadcast(username + " was rejected from the room");
     }
 
-
     @Override
     public void run() {
         try {
@@ -151,5 +150,23 @@ public class ClientController implements Runnable {
                 e.printStackTrace();
             }
         }
+    }
+
+    public void close(){
+        for (ClientController client : clients) {
+            try {
+               if(!client.username.equals(username)){
+                   client.output.writeUTF("ALERT");
+                   client.output.writeUTF("Server is closing. You will be redirected to the Home screen in 3 seconds.");
+                   client.output.flush();
+//                   client.socket.close();
+               }
+
+
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+        clients.clear();
     }
 }

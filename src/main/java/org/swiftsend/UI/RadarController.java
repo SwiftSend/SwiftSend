@@ -1,6 +1,7 @@
 package org.swiftsend.UI;
 
 import javafx.animation.ScaleTransition;
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -41,6 +42,7 @@ public class RadarController {
     private Client client;
     private String username;
     private HashSet<String> s = new HashSet<>();
+    private final NotificationController notificationController;
 
     // Observable list to hold and refresh the labels
     private ObservableList<Label> labelList = FXCollections.observableArrayList();
@@ -48,6 +50,10 @@ public class RadarController {
     private Stage stage;
     private Scene scene;
     private Parent root;
+
+    public RadarController() {
+        this.notificationController = new NotificationController(); // Initialize the NotificationController
+    }
 
     public void goHomeHandler(MouseEvent event) throws IOException {
         root = FXMLLoader.load(Objects.requireNonNull(MainApplication.class.getResource("main-view.fxml")));
@@ -82,6 +88,7 @@ public class RadarController {
 
     // Method to add labels dynamically around the radar pane in a circular layout
     private void addLabels(ActionEvent event) {
+
         getServers();
         System.out.println(s);
         int totalLabels = s.size();
@@ -189,6 +196,8 @@ public class RadarController {
 
         // Refresh the labels
         labelList.clear();
+        int x=0;
+
         addLabels(event); // Adds the updated list of labels
 
         // Add the refreshed list of labels to radarPane

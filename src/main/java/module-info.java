@@ -9,4 +9,5 @@ module org.swiftsend {
     exports org.swiftsend.UI;
     exports org.swiftsend.socket;
     opens org.swiftsend.UI to javafx.fxml;
+    opens org.swiftsend.socket to javafx.fxml;
 }

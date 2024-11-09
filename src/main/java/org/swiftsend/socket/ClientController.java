@@ -23,13 +23,12 @@ public class ClientController implements Runnable {
     private DataInputStream input;
     private DataOutputStream output;
     private String username;
-    private Stage acceptClientStage;
 
 
     private void acceptClient(String username) {
 //         Create and show the progress bar window
         Platform.runLater(() -> {
-            acceptClientStage = new Stage();
+            Stage acceptClientStage = new Stage();
             acceptClientStage.initStyle(StageStyle.UTILITY);
             Label msg=new Label("Do you want to add "+username+"?");
             Button acceptBtn=new Button("Accept");

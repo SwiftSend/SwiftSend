@@ -39,7 +39,7 @@ public class JoinRoomController {
         FXMLLoader loader = new FXMLLoader(MainApplication.class.getResource("radar-view.fxml"));
         root = loader.load();
 
-        Client client = new Client(username.getText());
+        Client client = new Client(username.getText(),stage);
         client.listenForServerBroadcast();
 
         RadarController radarController= loader.getController();

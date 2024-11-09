@@ -13,6 +13,7 @@ import org.swiftsend.MainApplication;
 import org.swiftsend.socket.Client;
 
 import java.io.IOException;
+import java.net.InetAddress;
 import java.util.Objects;
 
 public class JoinRoomController {
@@ -45,12 +46,16 @@ public class JoinRoomController {
     public void handleJoinRoom(ActionEvent event) throws IOException {
         FXMLLoader loader = new FXMLLoader(MainApplication.class.getResource("radar-view.fxml"));
         root = loader.load();
+        String myIPAddress = InetAddress.getLocalHost().getHostAddress();
+        String[] ipSegments = myIPAddress.split("\\."); // Split IP by '.'
+        String lastTwoSegments = ipSegments[2] + ipSegments[3];
 
-        Client client = new Client(username.getText(),this.primaryStage);
+        String fullUsername = username.getText() + ": " + lastTwoSegments;
+        Client client = new Client(fullUsername,this.primaryStage);
         client.listenForServerBroadcast();
 
         RadarController radarController= loader.getController();
-        radarController.radarInit(event,username.getText(),client);
+        radarController.radarInit(event,fullUsername,client);
 
         // Get the controller instance associated with room-view.fxml
 //        RoomController roomController = loader.getController();

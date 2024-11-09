@@ -44,16 +44,21 @@ public class CreateRoomController {
     }
 
     public void handleCreateRoom(ActionEvent event) throws IOException {
-        // Start the server first
-        Server server = new Server(username.getText());
+        String myIPAddress = InetAddress.getLocalHost().getHostAddress();
+        String[] ipSegments = myIPAddress.split("\\.");
+        String lastTwoSegments = ipSegments[2] + ipSegments[3];
+
+        String fullUsername = username.getText() + ": " + lastTwoSegments;
+
+        Server server = new Server(fullUsername);
         System.out.println("Server created");
         server.start();
 
 
         // Start the client after the server is running
-        Client client = new Client(username.getText(),primaryStage);
+        Client client = new Client(fullUsername,primaryStage);
         //client.listenForServerBroadcast();
-        String myIPAddress = InetAddress.getLocalHost().getHostAddress();
+
 
         client.connectToServer(myIPAddress,5000);
 
@@ -62,7 +67,7 @@ public class CreateRoomController {
         root = loader.load();
         //Get the controller instance associated with room-view.fxml
         RoomController roomController = loader.getController();
-        roomController.roomInit(username.getText(), client, server);  // Pass the client instance
+        roomController.roomInit(fullUsername, client, server);  // Pass the client instance
 
         stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
         scene = new Scene(root);

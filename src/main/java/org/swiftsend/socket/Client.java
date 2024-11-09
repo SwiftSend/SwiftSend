@@ -64,6 +64,15 @@ public class Client implements Runnable {
     }
 
 
+    private boolean isServerAvailable(String host, int port) {
+        try (Socket socket = new Socket()) {
+            socket.connect(new InetSocketAddress(host, port), 2000); // 2000 ms timeout
+            return true; // Server is available
+        } catch (IOException e) {
+            return false; // Server is not available
+        }
+    }
+
     @Override
     public void run() {
         try {
@@ -77,6 +86,16 @@ public class Client implements Runnable {
         }
     }
     public HashSet<String> getAvailableServers() {
+        HashSet<String> removedServers = new HashSet<>();
+        for (String server : availableServers) {
+            String p[]=server.split(":");
+            if(!isServerAvailable(p[1], Integer.parseInt(p[2]))) {
+                removedServers.add(server);
+            }
+        }
+        for(String server : removedServers) {
+            availableServers.remove(server);
+        }
         return availableServers;
     }
 

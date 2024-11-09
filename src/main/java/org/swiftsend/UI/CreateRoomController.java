@@ -36,7 +36,7 @@ public class CreateRoomController {
 
     public void handleCreateRoom(ActionEvent event) throws IOException {
         // Start the server first
-        Server server = new Server();
+        Server server = new Server(username.getText());
         System.out.println("Server created");
         server.start();
 
@@ -52,7 +52,7 @@ public class CreateRoomController {
 
         //Get the controller instance associated with room-view.fxml
         RoomController roomController = loader.getController();
-        roomController.roomInit(username.getText(), client);  // Pass the client instance
+        roomController.roomInit(username.getText(), client, server);  // Pass the client instance
 
         stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
         scene = new Scene(root);

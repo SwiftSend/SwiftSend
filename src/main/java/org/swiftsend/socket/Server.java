@@ -6,12 +6,17 @@ import java.net.*;
 public class Server implements Runnable {
 
     private ServerSocket serverSocket;
+    private Socket socket;
+    private ClientController clientController;
     private int port = 5000;
     private static final int BROADCAST_PORT = 8888;
+    private String username;
+    private boolean serverStopped=false;
 
-    public Server() {
+    public Server(String username) {
         try {
             this.serverSocket = new ServerSocket(port);
+            this.username = username;
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -28,11 +33,12 @@ public class Server implements Runnable {
         System.out.println("Server started on port " + port);
 
         try {
-            while (!serverSocket.isClosed()) {
+            while (!serverSocket.isClosed() && !serverStopped) {
                 Socket socket = serverSocket.accept();
-                System.out.println("Accepted connection from " + socket.getRemoteSocketAddress());
 
+                System.out.println("Accepted connection from " + socket.getRemoteSocketAddress());
                 ClientController clientController = new ClientController(socket);
+                this.clientController=clientController;
                 Thread clientThread = new Thread(clientController);
                 clientThread.start();
             }
@@ -48,7 +54,7 @@ public class Server implements Runnable {
                 InetAddress group = InetAddress.getByName("224.0.0.2");
 
 
-                String broadcastMessage = "SERVER_IP:" + InetAddress.getLocalHost().getHostAddress() + ":" + port;
+                String broadcastMessage = this.username+":" + InetAddress.getLocalHost().getHostAddress() + ":" + port;
                 byte[] buffer = broadcastMessage.getBytes();
 
                 // Using Inet4Address to specify a broadcast address for IPv4
@@ -59,7 +65,7 @@ public class Server implements Runnable {
                         BROADCAST_PORT
                 );
 
-                while (!serverSocket.isClosed()) {
+                while (!serverSocket.isClosed() && !serverStopped) {
                     broadcastSocket.send(packet);
                     System.out.println("Broadcasted server IP and port: " + broadcastMessage);
                     Thread.sleep(2000);
@@ -73,11 +79,10 @@ public class Server implements Runnable {
 
     public void close() {
         try {
-            if (serverSocket != null) {
-                serverSocket.close();
-                System.out.println("Server closed.");
-            }
-        } catch (IOException e) {
+            clientController.close(username);
+            if(serverStopped == false) serverStopped =true;
+            System.out.println("Server closed.");
+        } catch (Exception e) {
             e.printStackTrace();
         }
     }

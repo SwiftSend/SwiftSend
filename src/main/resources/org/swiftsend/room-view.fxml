@@ -1,71 +1,73 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.*?>
-<?import javafx.scene.image.*?>
-<?import javafx.scene.layout.*?>
-<?import javafx.scene.text.*?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Text?>
 
-<SplitPane dividerPositions="0.4" orientation="HORIZONTAL" style="-fx-background-color: #f0ece5;" xmlns="http://javafx.com/javafx/17.0.2-ea" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.swiftsend.UI.RoomController">
-    <items>
+<AnchorPane prefHeight="750.0" prefWidth="1200.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.swiftsend.UI.RoomController">
+   <children>
         <!-- Sidebar with Logo and Send Files Section -->
-        <VBox alignment="CENTER" spacing="20" style="-fx-background-color: #161a30; -fx-background-radius: 0 50px 50px 0;">
-         <!-- <VBox prefWidth="300.0" minWidth="200.0" style="-fx-background-color: #161a30;"> -->
+        <VBox alignment="CENTER" layoutX="-2.0" prefHeight="750.0" prefWidth="439.0" spacing="20" style="-fx-background-color: #0a0909; -fx-background-radius: 100px;">
+            <!-- <VBox prefWidth="300.0" minWidth="200.0" style="-fx-background-color: #0a0909;"> -->
             <children>
-                <!-- Logo Section -->
-                <AnchorPane prefHeight="150.0" style="-fx-background-color: #f0ece5; -fx-background-radius: 0 0 50px 0;">
-                    <children>
-                        <ImageView fitHeight="120.0" fitWidth="200.0" layoutX="50.0" layoutY="15.0" onMouseClicked="#goHomeHandler" pickOnBounds="true" preserveRatio="true">
-                            <image>
-                                <Image url="@assets/swift.png" />
-                            </image>
-                        </ImageView>
-                    </children>
-                </AnchorPane>
+            <AnchorPane prefWidth="523.0">
+               <children>
+                      <!-- Logo Section -->
+                      <AnchorPane prefHeight="150.0" prefWidth="312.0" style="-fx-background-color: #f7f2f2; -fx-background-radius: 0 0 120px 0;">
+                          <children>
+                              <ImageView fitHeight="120.0" fitWidth="200.0" layoutX="31.0" layoutY="15.0" onMouseClicked="#goHomeHandler" pickOnBounds="true" preserveRatio="true">
+                                  <image>
+                                      <Image url="@assets/swift.png" />
+                                  </image>
+                              </ImageView>
+                          </children>
+                      </AnchorPane>
+               </children>
+            </AnchorPane>
 
-                <!-- Send Files Container -->
-                <AnchorPane prefHeight="400.0" prefWidth="400.0" style="-fx-background-color: #474663; -fx-background-radius: 40px;" VBox.vgrow="ALWAYS">
+                            <!-- Send Files Container -->
+                <AnchorPane prefHeight="612.0" prefWidth="430.0" style="-fx-background-color: #0a0909; -fx-background-radius: 0 0 100px 0;" VBox.vgrow="ALWAYS">
                     <children>
-                        <AnchorPane layoutX="20.0" layoutY="20.0" onDragDropped="#handleFileDroppedEvent" onDragOver="#handleFileOverEvent" onMouseClicked="#handleClick" opacity="0.32" style="-fx-background-color: #b6bbc4; -fx-background-radius: 30px;" AnchorPane.bottomAnchor="100.0" AnchorPane.leftAnchor="20.0" AnchorPane.rightAnchor="20.0" AnchorPane.topAnchor="20.0">
-                            <children>
-                                <VBox alignment="CENTER" spacing="10.0" AnchorPane.bottomAnchor="20.0" AnchorPane.leftAnchor="20.0" AnchorPane.rightAnchor="20.0" AnchorPane.topAnchor="20.0">
-                                    <Label style="-fx-text-fill: #474663; -fx-font-size: 16;" text="Drag  Drop" />
-                                    <Label style="-fx-text-fill: #474663; -fx-font-size: 14;" text="OR" />
-                                    <Label onDragOver="#handleFileOverEvent" onMouseClicked="#handleClick" onMouseDragReleased="#handleFileDroppedEvent" style="-fx-text-fill: #474663; -fx-font-size: 14;" text="Click to Upload Files" />
-                                </VBox>
-                            </children>
-                        </AnchorPane>
-                        <Button style="-fx-background-color: #b6bbc4; -fx-background-radius: 80px; -fx-font-size: 20px; -fx-text-fill: #474663;" text="Send Files" AnchorPane.bottomAnchor="20.0" AnchorPane.leftAnchor="20.0" AnchorPane.rightAnchor="20.0">
-                            <font>
-                                <Font name="TektonPro-BoldCond" size="20.0" />
-                            </font>
-                        </Button>
+                          <VBox alignment="CENTER" layoutX="49.0" prefHeight="517.0" prefWidth="360.0" spacing="10.0" AnchorPane.bottomAnchor="43.0" AnchorPane.leftAnchor="49.0" AnchorPane.rightAnchor="50.0" AnchorPane.topAnchor="20.0">
+                              <Label text="Drag and Drop" textAlignment="CENTER" textFill="#f7f2f2" />
+                              <Label text="OR" textFill="#f7f2f2" />
+                              <Label onDragOver="#handleFileOverEvent" onMouseClicked="#handleClick" onMouseDragReleased="#handleFileDroppedEvent" text="Click to Upload Files" textFill="#f7f2f2" />
+                          </VBox>
+                        <AnchorPane layoutX="50.0" layoutY="20.0" onDragDropped="#handleFileDroppedEvent" onDragOver="#handleFileOverEvent" onMouseClicked="#handleClick" opacity="0.1" prefHeight="517.0" prefWidth="360.0" style="-fx-background-color: #b6bbc4; -fx-background-radius: 30px 30px 80px 30px;" AnchorPane.bottomAnchor="43.0" AnchorPane.leftAnchor="50.0" AnchorPane.rightAnchor="49.0" AnchorPane.topAnchor="20.0" />
                     </children>
                 </AnchorPane>
             </children>
         </VBox>
 
-        <!-- Main Content Area -->
-        <!-- <AnchorPane style="-fx-background-color: #161a30; -fx-background-radius: 50px;" AnchorPane.rightAnchor="20.0" AnchorPane.topAnchor="20.0" AnchorPane.bottomAnchor="20.0"> -->
-        <!-- <AnchorPane fx:id="rightPane" style="-fx-background-color: #161a30; -fx-background-radius: 50px;"  -->
-            <!-- AnchorPane.topAnchor="0.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="40.0" AnchorPane.rightAnchor="0.0"> -->
-            <AnchorPane minWidth="400.0" prefWidth="900.0" style="-fx-background-color: #161a30; -fx-background-radius: 50px;">
+                    <!-- Main Content Area -->
+        <!-- <AnchorPane style="-fx-background-color: #0a0909; -fx-background-radius: 50px;"
+        AnchorPane.rightAnchor="20.0" AnchorPane.topAnchor="20.0" AnchorPane.bottomAnchor="20.0"> -->
+        <!-- <AnchorPane fx:id="rightPane" style="-fx-background-color: #0a0909;
+        -fx-background-radius: 50px;"  -->
+        <!-- AnchorPane.topAnchor="0.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="40.0"
+        AnchorPane.rightAnchor="0.0"> -->
+        <AnchorPane layoutX="450.0" minWidth="400.0" prefHeight="750.0" prefWidth="750.0" style="-fx-background-color: #0a0909; -fx-background-radius: 100px 0 0 100px;">
 
-            <children>
+                        <children>
                 <!-- Room ID Display -->
-                <AnchorPane prefHeight="72.0" style="-fx-background-color: #474663; -fx-background-radius: 40px;" AnchorPane.leftAnchor="20.0" AnchorPane.rightAnchor="20.0" AnchorPane.topAnchor="20.0">
+                <AnchorPane layoutY="92.0" prefHeight="72.0" prefWidth="500.0" style="-fx-background-color: #0a0909; -fx-background-radius: 40px;" AnchorPane.leftAnchor="20.0" AnchorPane.rightAnchor="116.0" AnchorPane.topAnchor="20.0">
                     <children>
-                        <Text fill="#f0ece5" layoutX="150.0" layoutY="45.0" style="-fx-font-family: 'Matura MT Script Capitals'; -fx-font-size: 39;" text="Room id: 321" />
+                        <Text fill="#f7f2f2" layoutX="246.0" layoutY="39.0" style="-fx-font-family: 'Matura MT Script Capitals'; -fx-font-size: 39;" text="Shared Room" />
                     </children>
                 </AnchorPane>
 
-                <!-- Received Files Label -->
-                <Text fill="#b6bbc4" style="-fx-font-family: 'TektonPro-BoldCond'; -fx-font-size: 30;" text="Received Files" AnchorPane.leftAnchor="220.0" AnchorPane.topAnchor="120.0" />
+                                  <!-- Received Files Label -->
+                <Text fill="#b6bbc4" layoutX="301.0" layoutY="124.0" style="-fx-font-family: 'TektonPro-BoldCond'; -fx-font-size: 30;" text="Received Files" AnchorPane.leftAnchor="301.0" AnchorPane.topAnchor="91.626953125" />
 
-                <!-- Scrollable Area for Received Files -->
-                <ScrollPane prefHeight="450.0" prefWidth="600.0" style="-fx-background: #ffffff; -fx-background-radius: 20px;" AnchorPane.bottomAnchor="20.0" AnchorPane.leftAnchor="20.0" AnchorPane.rightAnchor="20.0" AnchorPane.topAnchor="160.0">
-               <content>
-               </content></ScrollPane>
+                            <!-- Scrollable Area for Received Files -->
+                <ScrollPane layoutX="48.0" layoutY="152.0" prefHeight="598.0" prefWidth="702.0" style="-fx-background: #0a0909; -fx-border-color: #0a0909;" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="92.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="152.0">
+                    <VBox fx:id="fileListContainer" prefHeight="543.0" prefWidth="649.0" spacing="10.0" style="-fx-padding: 10; -fx-background-radius: 50px;" />
+                </ScrollPane>
             </children>
         </AnchorPane>
-    </items>
-</SplitPane>
+   </children>
+</AnchorPane>

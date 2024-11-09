@@ -1,35 +1,34 @@
 package org.swiftsend.socket;
 
 import javafx.application.Platform;
+import javafx.event.ActionEvent;
 import javafx.scene.Scene;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 
+import java.awt.event.MouseEvent;
 import java.io.*;
 import java.net.*;
 import java.nio.file.Files;
 import java.nio.file.Paths;
-import java.security.InvalidAlgorithmParameterException;
-import java.security.InvalidKeyException;
-import java.security.NoSuchAlgorithmException;
-import java.util.Arrays;
+import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 
 import org.swiftsend.UI.NotificationController;
+import org.swiftsend.UI.RoomController;
 import org.swiftsend.utils.Encryptor;
 
-import javax.crypto.BadPaddingException;
-import javax.crypto.IllegalBlockSizeException;
-import javax.crypto.NoSuchPaddingException;
 
 public class Client implements Runnable {
 
-    private NotificationController notificationController;
+    private final NotificationController notificationController;
 
+    private RoomController roomController;
 
+    public ActionEvent event;
     private int serverPort;
     private Socket socket;
     private DataInputStream input;
@@ -39,7 +38,8 @@ public class Client implements Runnable {
     private static final int BROADCAST_PORT = 8888;
     private static final HashSet<String> availableServers = new HashSet<>();
 
-    private static final String RECEIVED_FILES_FOLDER = "SwiftSend/received_files";
+    private static final String RECEIVED_FILES_FOLDER = System.getProperty("user.home") + "\\Downloads\\/SwiftSend";
+    private static final String TEMP_FILES_FOLDER = "src/temp_files";
     private Stage progressStage;
     private ProgressBar progressBar;
 
@@ -47,9 +47,12 @@ public class Client implements Runnable {
         this.username = username;
         this.notificationController = new NotificationController(); // Initialize the NotificationController
         Files.createDirectories(Paths.get(RECEIVED_FILES_FOLDER));
+        Files.createDirectories(Paths.get(TEMP_FILES_FOLDER));
         System.out.println("Client " + username + " started");
     }
-    public void start() {
+    public void start(RoomController roomController) {
+        this.roomController=roomController;
+        roomController.showFiles();
         new Thread(this).start();
     }
 
@@ -57,10 +60,10 @@ public class Client implements Runnable {
     @Override
     public void run() {
         try {
-            if (socket != null && socket.isConnected()) {
+            if (socket != null && socket.isClosed() == false) {
                 output.writeUTF(username);
                 output.flush();
-                listenForFile();
+                listen();
             }
         } catch (IOException e) {
             throw new RuntimeException(e);
@@ -84,12 +87,7 @@ public class Client implements Runnable {
                     broadcastSocket.receive(packet);
                     String message = new String(packet.getData(), 0, packet.getLength());
                     System.out.println("Discovered server broadcast: " + message);
-
-                    if (message.startsWith("SERVER_IP:")) {
-//                        System.out.println(availableServers);
-                        availableServers.add(message);
-//                        System.out.println(message);
-                    }
+                    availableServers.add(message);
                 }
             } catch (IOException e) {
                 e.printStackTrace();
@@ -103,133 +101,92 @@ public class Client implements Runnable {
         this.output = new DataOutputStream(socket.getOutputStream());
     }
 
-//    public void sendFile(File file) {
-//        // Show the progress bar window
-//        showProgressBar(file.getName(), file.length());
-//
-//        new Thread(() -> {
-//            try {
-//                if (socket.isConnected()) {
-//                    if (!file.exists()) {
-//                        System.out.println("File not found, please try again.");
-//                        return;
-//                    }
-//
-//                    output.writeUTF(username);
-//                    output.writeUTF(file.getName());
-//                    output.writeLong(file.length());
-//
-//                    try (FileInputStream fis = new FileInputStream(file)) {
-//                        byte[] buffer = new byte[4096];
-//                        int bytesRead;
-//                        long bytesSent = 0;
-//
-//                        while ((bytesRead = fis.read(buffer)) != -1) {
-//                            output.write(buffer, 0, bytesRead);
-//                            bytesSent += bytesRead;
-//
-//                            // Update the progress bar with the progress
-//                            double progress = (double) bytesSent / file.length();
-//                            updateProgressBar(progress);
-//                        }
-//                        System.out.println("File sent successfully.");
-//                    }
-//
-//                    output.flush();
-//                }
-//            } catch (IOException e) {
-//                e.printStackTrace();
-//            } finally {
-//                // Close the progress bar after sending the file
-//                closeProgressBar();
-//            }
-//        }).start();
-//    }
+
+    //    method to encrypt files
+    private File encryptFile(File file) throws Exception {
+
+        Encryptor encryptor=new Encryptor();
+        int lastIndOfDot=file.getName().lastIndexOf(".");
+        String newFileName= file.getName().substring(0,lastIndOfDot)+new Date().getTime()+file.getName().substring(lastIndOfDot);
+        File encryptedFile=new File(TEMP_FILES_FOLDER, newFileName);
+        return encryptor.encrypt(file,encryptedFile,key);
+
+    }
+
+    //    method to decrypt files
+    private File decryptFile(File file) throws Exception {
+
+        Encryptor encryptor=new Encryptor();
+        File decryptedFile=new File(RECEIVED_FILES_FOLDER, file.getName());
+        return encryptor.decrypt(file,decryptedFile,key);
+    }
 
 
-    public void sendFile(File file) {
+    public void encryptAndUpload (List<File> files){
+        new Thread(()->{
+
+            for (File file : files) {
+                System.out.println("Uploading file: " + file.getName());
+                boolean check=sendFile(file);
+
+            }
+
+        }).start();
+    }
+
+
+    public boolean sendFile(File file) {
         // Show the progress bar window
         showProgressBar(file.getName(), file.length());
-        new Thread(() -> {
-            try {
-                if (socket.isConnected()) {
-                    if (!file.exists()) {
-                        System.out.println("File not found, please try again.");
-                        return;
-                    }
-                    output.writeUTF(username);
-                    output.writeUTF(file.getName());
-                    output.writeLong(file.length());
 
-                    try (FileInputStream fis = new FileInputStream(file)) {
-                        byte[] buffer = new byte[4096];
-                        int bytesRead;
-                        long bytesSent = 0;
-                        while ((bytesRead = fis.read(buffer)) != -1) {
-                            output.write(buffer, 0, bytesRead);
-
-                            bytesSent += bytesRead; // Update bytesSent
-                            // Update the progress bar with the progress
-                            double progress = (double) bytesSent / file.length();
-                            updateProgressBar(progress);
-                        }
-
-                        System.out.println("File sent successfully.");
-                        Platform.runLater(() -> notificationController.showToast("File sent successfully!", 3000));
-                    }
-                    output.flush();
+        try {
+            if (socket.isConnected()) {
+                if (!file.exists()) {
+                    System.out.println("File not found, please try again.");
+                    return false;
                 }
-            } catch (IOException e) {
-                e.printStackTrace();
-            } finally {
-                // Close the progress bar after sending the file
-                closeProgressBar();
+
+//                    encrypting file
+                File encryptedFile=encryptFile(file);
+
+                output.writeUTF(username);
+                output.writeUTF(encryptedFile.getName());
+                output.writeLong(encryptedFile.length());
+//                output.writeBoolean(isReadOnly); // true for read-only, false for editable
+
+
+                try (FileInputStream fis = new FileInputStream(encryptedFile)) {
+                    byte[] buffer = new byte[4096];
+                    int bytesRead;
+                    long bytesSent = 0;
+                    while ((bytesRead = fis.read(buffer)) != -1) {
+                        output.write(buffer, 0, bytesRead);
+
+                        bytesSent += bytesRead; // Update bytesSent
+                        // Update the progress bar with the progress
+                        double progress = (double) bytesSent / file.length();
+                        updateProgressBar(progress);
+                    }
+
+                    System.out.println("File sent successfully.");
+                    Platform.runLater(() -> notificationController.showToast("File sent successfully!", 3000));
+                }
+                output.flush();
             }
-        }).start();
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            // Close the progress bar after sending the file
+            closeProgressBar();
+        }
+
+        return true;
     }
 
 
 
 
 
-
-//            public void sendFile(File file) {
-//                //        // Show the progress bar window
-//        showProgressBar(file.getName(), file.length());
-//        new Thread(() -> {
-//            try {
-//                if (socket.isConnected()) {
-//                    if (!file.exists()) {
-//                        System.out.println("File not found, please try again.");
-//                        return;
-//                    }
-//                    output.writeUTF(username);
-//                    output.writeUTF(file.getName());
-//                    output.writeLong(file.length());
-//
-//                    try (FileInputStream fis = new FileInputStream(file)) {
-//                        byte[] buffer = new byte[4096];
-//                        int bytesRead;
-//                        while ((bytesRead = fis.read(buffer)) != -1) {
-//                            output.write(buffer, 0, bytesRead);
-//                            // Update the progress bar with the progress
-//                            Object bytesSent = null;
-//                            double progress = (double) bytesSent / file.length();
-//                            updateProgressBar(progress);
-//                        }
-//                        System.out.println("File sent successfully.");
-//                        Platform.runLater(() -> notificationController.showToast("File sent successfully!", 3000));
-//                    }
-//                    output.flush();
-//                }
-//            } catch (IOException e) {
-//                e.printStackTrace();
-//            }finally {
-////                // Close the progress bar after sending the file
-//                closeProgressBar();
-//            }
-//        }).start();
-//    }
     private void showProgressBar(String fileName, long totalFileSize) {
 //         Create and show the progress bar window
         Platform.runLater(() -> {
@@ -261,61 +218,28 @@ public class Client implements Runnable {
         });
     }
 
-//    public void listenForFile() {
-//        new Thread(() -> {
-//            try {
-//                while (socket.isConnected()) {
-//                    String messageType = input.readUTF();
-//
-//                    if ("MESSAGE".equals(messageType)) {
-//                        String message = input.readUTF();
-//                        System.out.println(message);
-//                    } else if ("FILE".equals(messageType)) {
-//                        String fileName = input.readUTF();
-//                        long fileSize = input.readLong();
-//
-//                        File receivedFile = new File(RECEIVED_FILES_FOLDER, fileName);
-//
-//                        try (FileOutputStream fos = new FileOutputStream(receivedFile);
-//                             BufferedOutputStream bos = new BufferedOutputStream(fos)) {
-//
-//                            byte[] buffer = new byte[4096];
-//                            int bytesRead;
-//                            long remaining = fileSize;
-//
-//                            while (remaining > 0 && (bytesRead = input.read(buffer, 0, (int) Math.min(buffer.length, remaining))) != -1) {
-//                                bos.write(buffer, 0, bytesRead);
-//                                remaining -= bytesRead;
-//                            }
-//
-//                            bos.flush();
-//                            output.flush();
-//                            System.out.println("File received successfully: " + fileName);
-//                        }
-//                    }
-//                }
-//            } catch (EOFException e) {
-//                System.out.println("Connection closed by server.");
-//            } catch (IOException e) {
-//                e.printStackTrace();
-//            }
-//        }).start();
-//    }
 
-
-    public void listenForFile() {
+    public void listen() {
         new Thread(() -> {
             try {
                 while (socket.isConnected()) {
                     String messageType = input.readUTF();
-
                     if ("MESSAGE".equals(messageType)) {
                         String message = input.readUTF();
                         System.out.println(message);
-                    } else if ("FILE".equals(messageType)) {
+                    } else if("ALERT".equals(messageType)){
+                        String username = input.readUTF();
+                        if(username.equals(this.username)){
+                            continue;
+                        }
+                        String alert = input.readUTF();
+                        System.out.println("heloisaohlash check bbhuwan");
+                        Platform.runLater(() -> notificationController.showToast(alert, 30000));
+
+                    }else if ("FILE".equals(messageType)) {
                         String fileName = input.readUTF();
                         long fileSize = input.readLong();
-                        File receivedFile = new File(RECEIVED_FILES_FOLDER, fileName);
+                        File receivedFile = new File(TEMP_FILES_FOLDER, fileName);
 
                         try (FileOutputStream fos = new FileOutputStream(receivedFile);
                              BufferedOutputStream bos = new BufferedOutputStream(fos)) {
@@ -333,14 +257,23 @@ public class Client implements Runnable {
 
                             bos.flush();
                             output.flush();
+
+//                            decrypting file
+                            File decryptedFile=decryptFile(receivedFile);
+
                             System.out.println("File received successfully: " + fileName);
                             Platform.runLater(() -> notificationController.showToast("File received successfully!", 3000));
+
+                            Platform.runLater(() -> roomController.updateReceivedFilesList());
+
+
+
                         }
                     }
                 }
             } catch (EOFException e) {
                 System.out.println("Connection closed by server.");
-            } catch (IOException e) {
+            } catch (Exception e) {
                 e.printStackTrace();
             }
         }).start();

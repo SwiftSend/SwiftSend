@@ -183,7 +183,7 @@ public class RoomController {
             // If this is a newly received file, apply a different style
             if (isNewFile) {
                 System.out.println(fileName + "is new file");
-                labelStyle += "-fx-background-color: #0a0909;"; // Greenish background for new files
+                labelStyle += "-fx-background-color: #0D300E"; // Greenish background for new files
             }
 
             fileLabel.setStyle(labelStyle);

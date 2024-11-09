@@ -2,21 +2,14 @@ package org.swiftsend.socket;
 
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
-import javafx.event.Event;
 import javafx.fxml.FXMLLoader;
-import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 
-import java.awt.event.MouseEvent;
 import java.io.*;
 import java.net.*;
 import java.nio.file.Files;
@@ -30,7 +23,7 @@ import org.swiftsend.MainApplication;
 import org.swiftsend.UI.NotificationController;
 import org.swiftsend.UI.RoomController;
 import org.swiftsend.utils.Encryptor;
-import org.swiftsend.utils.SendHome;
+import org.swiftsend.utils.InteractiveNotification;
 
 
 public class Client implements Runnable {
@@ -58,6 +51,7 @@ public class Client implements Runnable {
     public Client(String username, Stage primaryStage) throws IOException {
         this.username = username;
         this.primaryStage=primaryStage;
+        System.out.println("this.primaryStage"+this.primaryStage);
         this.notificationController = new NotificationController(); // Initialize the NotificationController
         Files.createDirectories(Paths.get(RECEIVED_FILES_FOLDER));
         Files.createDirectories(Paths.get(TEMP_FILES_FOLDER));
@@ -154,9 +148,12 @@ public class Client implements Runnable {
 
     public boolean sendFile(File file) {
         // Show the progress bar window
+
         showProgressBar(file.getName(), file.length());
 
         try {
+            sendHome();
+
             if (socket.isConnected()) {
                 if (!file.exists()) {
                     System.out.println("File not found, please try again.");
@@ -251,9 +248,8 @@ public class Client implements Runnable {
                         if(serverUsername.equals(this.username)){
                             continue;
                         }
-                        new SendHome("Server Terminated",primaryStage).sendHomeInitiator();
-
-                        shutdown();
+                        new InteractiveNotification("Server Terminated!!").display();
+                        sendHome();
                     }else if ("FILE".equals(messageType)) {
                         String fileName = input.readUTF();
                         long fileSize = input.readLong();
@@ -297,15 +293,26 @@ public class Client implements Runnable {
         }).start();
     }
 
-    public void shutdown() {
-        try {
-            if (socket != null && !socket.isClosed()) {
-                socket.close();
-                System.out.println("Client socket closed.");
+    public void sendHome() throws IOException {
+        Platform.runLater(() -> {
+            if (primaryStage == null) {
+                System.err.println("Error: primaryStage is null.");
+                return; // Prevent null pointer exception
             }
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+
+            Parent homeRoot = null;
+            try {
+                homeRoot = FXMLLoader.load(Objects.requireNonNull(MainApplication.class.getResource("main-view.fxml")));
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+            Scene scene = new Scene(homeRoot);
+            primaryStage.setScene(scene);
+            primaryStage.show();
+        });
     }
+
+
+
 
 }

@@ -23,6 +23,13 @@ public class JoinRoomController {
     private Stage stage;
     private Scene scene;
     private Parent root;
+    private Stage primaryStage;
+
+    public void joinRoomInit(Stage stage){
+        this.primaryStage=stage;
+        System.out.println(this.primaryStage);
+    }
+
 
     public void goHomeHandler(MouseEvent event) throws IOException {
         root = FXMLLoader.load(Objects.requireNonNull(MainApplication.class.getResource("main-view.fxml")));
@@ -39,7 +46,7 @@ public class JoinRoomController {
         FXMLLoader loader = new FXMLLoader(MainApplication.class.getResource("radar-view.fxml"));
         root = loader.load();
 
-        Client client = new Client(username.getText(),stage);
+        Client client = new Client(username.getText(),this.primaryStage);
         client.listenForServerBroadcast();
 
         RadarController radarController= loader.getController();

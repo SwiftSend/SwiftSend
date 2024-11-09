@@ -1,11 +1,9 @@
 package org.swiftsend.socket;
 
 import javafx.application.Platform;
-import javafx.fxml.FXML;
 import javafx.scene.Scene;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 
@@ -41,7 +39,6 @@ public class Client implements Runnable {
     private Stage progressStage;
     private ProgressBar progressBar;
 
-
     public Client(String username) throws IOException {
         this.username = username;
         this.notificationController = new NotificationController(); // Initialize the NotificationController
@@ -59,10 +56,10 @@ public class Client implements Runnable {
     @Override
     public void run() {
         try {
-            if (socket != null && socket.isConnected()) {
+            if (socket != null && socket.isClosed() == false) {
                 output.writeUTF(username);
                 output.flush();
-                listenForFile();
+                listen();
             }
         } catch (IOException e) {
             throw new RuntimeException(e);
@@ -203,10 +200,7 @@ public class Client implements Runnable {
 
 
 
-
-
-
-    public void listenForFile() {
+    public void listen() {
         new Thread(() -> {
             try {
                 while (socket.isConnected()) {
@@ -215,7 +209,9 @@ public class Client implements Runnable {
                     if ("MESSAGE".equals(messageType)) {
                         String message = input.readUTF();
                         System.out.println(message);
-                    } else if ("FILE".equals(messageType)) {
+                    } else if(messageType.equals("ALERT SELF")){
+                        this.socket.close();
+                    }else if ("FILE".equals(messageType)) {
                         String fileName = input.readUTF();
                         long fileSize = input.readLong();
                         File receivedFile = new File(TEMP_FILES_FOLDER, fileName);

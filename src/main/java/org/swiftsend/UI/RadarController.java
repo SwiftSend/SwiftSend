@@ -21,10 +21,12 @@ import javafx.stage.Stage;
 import javafx.util.Duration;
 import org.swiftsend.MainApplication;
 import org.swiftsend.socket.Client;
+import org.swiftsend.utils.InteractiveNotification;
+
+import java.io.*;
 import java.net.Socket;
 import java.net.InetSocketAddress;
 
-import java.io.IOException;
 import java.util.HashSet;
 import java.util.Objects;
 
@@ -38,8 +40,9 @@ public class RadarController {
 
     @FXML
     private Button refreshButton;
+
     @FXML
-    // private Pane radarPane;
+    private Label userID;
 
     private Client client;
     private String username;
@@ -84,6 +87,7 @@ public class RadarController {
     public void radarInit(ActionEvent event, String username, Client client) {
         this.client = client;
         this.username = username;
+        userID.setText("User: "+username);
         addLabels(event);
     }
 
@@ -165,6 +169,28 @@ public class RadarController {
         }
     }
 
+
+//    public void listen() {
+//        new Thread(() -> {
+//            try {
+//                while (socket.isConnected()) {
+//                    String msg = input.readUTF();
+//                    if (msg.equals("ACCEPT")) {
+//                        System.out.println("yeah");
+//                    } else if(msg.equals("REJECT")){
+//                        System.out.println("naah");
+//
+//                    }
+//                }
+//            } catch (EOFException e) {
+//                System.out.println("Connection closed by server.");
+//            } catch (Exception e) {
+//                e.printStackTrace();
+//            }
+//        }).start();
+//    }
+//
+
     private void onLabelClick(ActionEvent event, Label label) throws IOException {
         String fullText = (String) label.getUserData(); // Retrieve the original full text
         System.out.println("Clicked: " + fullText);
@@ -175,6 +201,8 @@ public class RadarController {
 
         if (isServerAvailable(host, port)) {
             client.connectToServer(host, port);
+
+
 
             FXMLLoader loader = new FXMLLoader(MainApplication.class.getResource("room-view.fxml"));
             Parent root = loader.load();

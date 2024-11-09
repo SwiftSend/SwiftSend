@@ -32,8 +32,13 @@ public class RoomController {
     private Parent root;
     private Client client;
     private Server server;
+    private String username;
     @FXML
     private VBox fileListContainer; // Reference to VBox in FXML
+
+    @FXML
+    private Label userID;
+
     private Set<String> previousFiles = new HashSet<>();
 
     private static final String RECEIVED_FILES_FOLDER = System.getProperty("user.home") + "\\Downloads\\/SwiftSend";
@@ -48,6 +53,8 @@ public class RoomController {
     public void roomInit(String username, Client client, Server server) throws IOException {
         this.client = client; // Set the client instance
         this.server = server;
+        this.username=username;
+        userID.setText("User: "+username);
         client.start(this);
     }
 

@@ -22,6 +22,7 @@ import org.swiftsend.socket.Client;
 
 import java.io.IOException;
 import java.util.HashSet;
+import java.util.Objects;
 
 public class RadarController {
 
@@ -33,6 +34,9 @@ public class RadarController {
 
     @FXML
     private Button refreshButton;
+    @FXML
+//    private Pane radarPane;
+
 
     private Client client;
     private String username;
@@ -41,6 +45,16 @@ public class RadarController {
     // Observable list to hold and refresh the labels
     private ObservableList<Label> labelList = FXCollections.observableArrayList();
 
+    private Stage stage;
+    private Scene scene;
+    private Parent root;
+    public void goHomeHandler(MouseEvent event) throws IOException {
+        root = FXMLLoader.load(Objects.requireNonNull(MainApplication.class.getResource("main-view.fxml")));
+        stage = (Stage)((Node)event.getSource()).getScene().getWindow();
+        scene = new Scene(root);
+        stage.setScene(scene);
+        stage.show();
+    }
     public void initialize() {
         // Initialize the radar circles' animation
         animateCircle(circle1, 1.0);
@@ -67,9 +81,9 @@ public class RadarController {
         getServers();
         System.out.println(s);
         int totalLabels = s.size();
-        double radius = 150;  // Adjust radius as needed based on radar size
-        double centerX = radarPane.getWidth() / 2;
-        double centerY = radarPane.getHeight() / 2;
+        double radius = 180;  // Adjust radius as needed based on radar size
+        double centerX = (radarPane.getWidth() / 2) - 15;
+        double centerY = (radarPane.getHeight() / 2) + 45;
         double angleIncrement = 360.0 / totalLabels;
 
         int index = 0;
@@ -88,7 +102,18 @@ public class RadarController {
         Label label = new Label(text);
         label.setLayoutX(x);
         label.setLayoutY(y);
-        label.setStyle("-fx-border-color: black; -fx-padding: 5; -fx-background-color: white;");
+//        label.setStyle("-fx-background-radius: 5px; -fx-padding: 15; -fx-background-color: #f0ece5;");
+
+        label.setStyle(
+                "-fx-background-radius: 5px;" +
+                        "-fx-padding: 15;" +
+                        "-fx-background-color: #f0ece5;" +
+                        "-fx-font-size: 14px;" +          // Font size
+                        "-fx-font-weight: bold;" +        // Font weight (e.g., bold, normal)
+                        "-fx-text-fill: #333333;" +       // Font color
+                        "-fx-font-family: 'Arial';"       // Font family (e.g., Arial, Helvetica)
+        );
+
 
         // Set click event for label
         label.setOnMouseClicked(new EventHandler<MouseEvent>() {
@@ -138,24 +163,16 @@ public class RadarController {
         scaleTransition.play();
     }
 
-    // Method to refresh the labels
     public void refreshLabels(ActionEvent event) {
-        Circle[] circles = {circle1, circle2, circle3, circle4};
+        // Clear only the labels from the radarPane, leaving other elements like circles and refresh button intact
+        radarPane.getChildren().removeAll(labelList);
 
-        // Clear the existing labels
+        // Refresh the labels
         labelList.clear();
+        addLabels(event);  // Adds the updated list of labels
 
-        // Clear all children from the radarPane
-        radarPane.getChildren().clear();
-        addLabels(event);
-
-        // Re-add the circles back to the radarPane
-        radarPane.getChildren().addAll(circles);
-
-        // Re-add the "Refresh" button
-        radarPane.getChildren().add(refreshButton);
-
-        // Add the refreshed list of labels
+        // Add the refreshed list of labels to radarPane
         radarPane.getChildren().addAll(labelList);
     }
+
 }

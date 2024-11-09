@@ -13,6 +13,7 @@ import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import org.swiftsend.MainApplication;
 import org.swiftsend.socket.Client;
+import org.swiftsend.socket.Server;
 
 import java.util.*;
 
@@ -25,6 +26,7 @@ public class RoomController {
     private Scene scene;
     private Parent root;
     private Client client;
+    private Server server;
 
 //    private List<String> s=new ArrayList<>();
 //
@@ -33,8 +35,9 @@ public class RoomController {
 //        if(s.isEmpty()) getS();
 //    }
 
-    public void roomInit(String username, Client client) throws IOException {
+    public void roomInit(String username, Client client,Server server) throws IOException {
         this.client = client;  // Set the client instance
+        this.server = server;
         client.start();
 //        getS();
 //        if(!s.isEmpty()){
@@ -59,6 +62,7 @@ public class RoomController {
 //    }
 
     public void goHomeHandler(MouseEvent event) throws IOException {
+        server.close();
         root = FXMLLoader.load(Objects.requireNonNull(MainApplication.class.getResource("main-view.fxml")));
         stage = (Stage)((Node)event.getSource()).getScene().getWindow();
         scene = new Scene(root);

@@ -1,5 +1,7 @@
 package org.swiftsend.socket;
 
+import org.swiftsend.UI.NotificationController;
+
 import java.io.*;
 import java.net.Socket;
 import java.util.ArrayList;
@@ -7,6 +9,7 @@ import java.util.ArrayList;
 public class ClientController implements Runnable {
 
     private static ArrayList<ClientController> clients = new ArrayList<>();
+
 
     private Socket socket;
     private DataInputStream input;
@@ -87,5 +90,23 @@ public class ClientController implements Runnable {
                 e.printStackTrace();
             }
         }
+    }
+
+    public void close(){
+        for (ClientController client : clients) {
+            try {
+               if(!client.username.equals(username)){
+                   client.output.writeUTF("ALERT");
+                   client.output.writeUTF("Server is closing. You will be redirected to the Home screen in 3 seconds.");
+                   client.output.flush();
+//                   client.socket.close();
+               }
+
+
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+        clients.clear();
     }
 }

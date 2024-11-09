@@ -160,7 +160,7 @@ public class RadarController {
         Parent root = loader.load();
 
         RoomController roomController = loader.getController();
-        roomController.roomInit(username, client);
+        roomController.roomInit(username, client, null);
 
         Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
         Scene scene = new Scene(root);

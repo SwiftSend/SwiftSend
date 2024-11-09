@@ -60,18 +60,6 @@
                                     </cursor>
                                 </TextField>
 
-                                <!-- Input Prompt Label -->
-                                <Text text="Enter File Encryption Key" fill="#f0ece5" style="-fx-font-family: 'TektonPro-BoldCond'; -fx-font-size: 33;" textAlignment="CENTER" />
-
-                                <!-- TextField -->
-                                <TextField alignment="CENTER" opacity="0.4" prefHeight="58.0" style="-fx-background-radius: 100px; -fx-background-color: #b6bbc4; -fx-border-color: #b6bbc4; -fx-border-radius: 100px;">
-                                    <font>
-                                        <Font size="20.0" />
-                                    </font>
-                                    <cursor>
-                                        <Cursor fx:constant="TEXT" />
-                                    </cursor>
-                                </TextField>
 
                                 <!-- Button -->
                                 <Button onAction="#handleCreateRoom" text="Create Room" prefHeight="58.0" prefWidth="300.0" style="-fx-background-color: #f0ece5; -fx-background-radius: 100px; -fx-font-size: 20px;">

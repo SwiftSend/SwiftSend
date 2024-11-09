@@ -8,10 +8,12 @@ public class Server implements Runnable {
     private ServerSocket serverSocket;
     private int port = 5000;
     private static final int BROADCAST_PORT = 8888;
+    private String username;
 
-    public Server() {
+    public Server(String username) {
         try {
             this.serverSocket = new ServerSocket(port);
+            this.username = username;
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -48,7 +50,7 @@ public class Server implements Runnable {
                 InetAddress group = InetAddress.getByName("224.0.0.2");
 
 
-                String broadcastMessage = "SERVER_IP:" + InetAddress.getLocalHost().getHostAddress() + ":" + port;
+                String broadcastMessage = this.username+":" + InetAddress.getLocalHost().getHostAddress() + ":" + port;
                 byte[] buffer = broadcastMessage.getBytes();
 
                 // Using Inet4Address to specify a broadcast address for IPv4

@@ -36,7 +36,7 @@ public class CreateRoomController {
 
     public void handleCreateRoom(ActionEvent event) throws IOException {
         // Start the server first
-        Server server = new Server();
+        Server server = new Server(username.getText());
         System.out.println("Server created");
         server.start();
 

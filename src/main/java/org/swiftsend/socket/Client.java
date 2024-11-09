@@ -79,10 +79,7 @@ public class Client implements Runnable {
                     broadcastSocket.receive(packet);
                     String message = new String(packet.getData(), 0, packet.getLength());
                     System.out.println("Discovered server broadcast: " + message);
-
-                    if (message.startsWith("SERVER_IP:")) {
                         availableServers.add(message);
-                    }
                 }
             } catch (IOException e) {
                 e.printStackTrace();

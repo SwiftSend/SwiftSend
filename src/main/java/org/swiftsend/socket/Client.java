@@ -1,12 +1,14 @@
 package org.swiftsend.socket;
 
 import javafx.application.Platform;
+import javafx.event.ActionEvent;
 import javafx.scene.Scene;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 
+import java.awt.event.MouseEvent;
 import java.io.*;
 import java.net.*;
 import java.nio.file.Files;
@@ -26,6 +28,7 @@ public class Client implements Runnable {
 
     private RoomController roomController;
 
+    public ActionEvent event;
     private int serverPort;
     private Socket socket;
     private DataInputStream input;
@@ -84,7 +87,7 @@ public class Client implements Runnable {
                     broadcastSocket.receive(packet);
                     String message = new String(packet.getData(), 0, packet.getLength());
                     System.out.println("Discovered server broadcast: " + message);
-                        availableServers.add(message);
+                    availableServers.add(message);
                 }
             } catch (IOException e) {
                 e.printStackTrace();
@@ -99,23 +102,23 @@ public class Client implements Runnable {
     }
 
 
-//    method to encrypt files
+    //    method to encrypt files
     private File encryptFile(File file) throws Exception {
 
-            Encryptor encryptor=new Encryptor();
-            int lastIndOfDot=file.getName().lastIndexOf(".");
-            String newFileName= file.getName().substring(0,lastIndOfDot)+new Date().getTime()+file.getName().substring(lastIndOfDot);
-            File encryptedFile=new File(TEMP_FILES_FOLDER, newFileName);
-            return encryptor.encrypt(file,encryptedFile,key);
+        Encryptor encryptor=new Encryptor();
+        int lastIndOfDot=file.getName().lastIndexOf(".");
+        String newFileName= file.getName().substring(0,lastIndOfDot)+new Date().getTime()+file.getName().substring(lastIndOfDot);
+        File encryptedFile=new File(TEMP_FILES_FOLDER, newFileName);
+        return encryptor.encrypt(file,encryptedFile,key);
 
     }
 
     //    method to decrypt files
     private File decryptFile(File file) throws Exception {
 
-            Encryptor encryptor=new Encryptor();
-            File decryptedFile=new File(RECEIVED_FILES_FOLDER, file.getName());
-            return encryptor.decrypt(file,decryptedFile,key);
+        Encryptor encryptor=new Encryptor();
+        File decryptedFile=new File(RECEIVED_FILES_FOLDER, file.getName());
+        return encryptor.decrypt(file,decryptedFile,key);
     }
 
 
@@ -136,44 +139,46 @@ public class Client implements Runnable {
         // Show the progress bar window
         showProgressBar(file.getName(), file.length());
 
-            try {
-                if (socket.isConnected()) {
-                    if (!file.exists()) {
-                        System.out.println("File not found, please try again.");
-                        return false;
-                    }
+        try {
+            if (socket.isConnected()) {
+                if (!file.exists()) {
+                    System.out.println("File not found, please try again.");
+                    return false;
+                }
 
 //                    encrypting file
-                    File encryptedFile=encryptFile(file);
+                File encryptedFile=encryptFile(file);
 
-                    output.writeUTF(username);
-                    output.writeUTF(encryptedFile.getName());
-                    output.writeLong(encryptedFile.length());
+                output.writeUTF(username);
+                output.writeUTF(encryptedFile.getName());
+                output.writeLong(encryptedFile.length());
+//                output.writeBoolean(isReadOnly); // true for read-only, false for editable
 
-                    try (FileInputStream fis = new FileInputStream(encryptedFile)) {
-                        byte[] buffer = new byte[4096];
-                        int bytesRead;
-                        long bytesSent = 0;
-                        while ((bytesRead = fis.read(buffer)) != -1) {
-                            output.write(buffer, 0, bytesRead);
 
-                            bytesSent += bytesRead; // Update bytesSent
-                            // Update the progress bar with the progress
-                            double progress = (double) bytesSent / file.length();
-                            updateProgressBar(progress);
-                        }
+                try (FileInputStream fis = new FileInputStream(encryptedFile)) {
+                    byte[] buffer = new byte[4096];
+                    int bytesRead;
+                    long bytesSent = 0;
+                    while ((bytesRead = fis.read(buffer)) != -1) {
+                        output.write(buffer, 0, bytesRead);
 
-                        System.out.println("File sent successfully.");
-                        Platform.runLater(() -> notificationController.showToast("File sent successfully!", 3000));
+                        bytesSent += bytesRead; // Update bytesSent
+                        // Update the progress bar with the progress
+                        double progress = (double) bytesSent / file.length();
+                        updateProgressBar(progress);
                     }
-                    output.flush();
+
+                    System.out.println("File sent successfully.");
+                    Platform.runLater(() -> notificationController.showToast("File sent successfully!", 3000));
                 }
-            } catch (Exception e) {
-                e.printStackTrace();
-            } finally {
-                // Close the progress bar after sending the file
-                closeProgressBar();
+                output.flush();
             }
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            // Close the progress bar after sending the file
+            closeProgressBar();
+        }
 
         return true;
     }
@@ -214,19 +219,23 @@ public class Client implements Runnable {
     }
 
 
-
-
     public void listen() {
         new Thread(() -> {
             try {
                 while (socket.isConnected()) {
                     String messageType = input.readUTF();
-
                     if ("MESSAGE".equals(messageType)) {
                         String message = input.readUTF();
                         System.out.println(message);
-                    } else if(messageType.equals("ALERT SELF")){
-                        this.socket.close();
+                    } else if("ALERT".equals(messageType)){
+                        String username = input.readUTF();
+                        if(username.equals(this.username)){
+                            continue;
+                        }
+                        String alert = input.readUTF();
+                        System.out.println("heloisaohlash check bbhuwan");
+                        Platform.runLater(() -> notificationController.showToast(alert, 30000));
+
                     }else if ("FILE".equals(messageType)) {
                         String fileName = input.readUTF();
                         long fileSize = input.readLong();

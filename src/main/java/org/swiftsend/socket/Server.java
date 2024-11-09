@@ -79,7 +79,7 @@ public class Server implements Runnable {
 
     public void close() {
         try {
-            clientController.close();
+            clientController.close(username);
             if(serverStopped == false) serverStopped =true;
             System.out.println("Server closed.");
         } catch (Exception e) {

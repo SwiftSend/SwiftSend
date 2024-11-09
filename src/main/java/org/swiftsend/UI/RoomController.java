@@ -1,6 +1,7 @@
 package org.swiftsend.UI;
 
 import javafx.application.Platform;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -48,6 +49,15 @@ public class RoomController {
         this.client = client; // Set the client instance
         this.server = server;
         client.start(this);
+    }
+
+    public void goHome(ActionEvent event) throws IOException {
+        System.out.println("Go Home");
+        root = FXMLLoader.load(Objects.requireNonNull(MainApplication.class.getResource("main-view.fxml")));
+        stage = (Stage)((Node)event.getSource()).getScene().getWindow();
+        scene = new Scene(root);
+        stage.setScene(scene);
+        stage.show();
     }
 
     public void goHomeHandler(MouseEvent event) throws IOException {

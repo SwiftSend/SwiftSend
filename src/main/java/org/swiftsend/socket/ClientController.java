@@ -152,21 +152,20 @@ public class ClientController implements Runnable {
         }
     }
 
-    public void close(){
-        for (ClientController client : clients) {
-            try {
-               if(!client.username.equals(username)){
-                   client.output.writeUTF("ALERT");
-                   client.output.writeUTF("Server is closing. You will be redirected to the Home screen in 3 seconds.");
-                   client.output.flush();
-//                   client.socket.close();
-               }
+    public void close(String serverUsername) {
 
-
-            } catch (IOException e) {
-                e.printStackTrace();
+        new Thread(() -> {
+            for (ClientController client : clients) {
+                try {
+                        client.output.writeUTF("ALERT");
+                        client.output.writeUTF(serverUsername);
+                        client.output.writeUTF("Server is closing. You will be redirected to the Home screen in 3 seconds.");
+                        client.output.flush();
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
             }
-        }
-        clients.clear();
+            clients.clear();
+        }).start();
     }
 }

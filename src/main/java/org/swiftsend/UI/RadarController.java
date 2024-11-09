@@ -36,8 +36,7 @@ public class RadarController {
     @FXML
     private Button refreshButton;
     @FXML
-//    private Pane radarPane;
-
+    // private Pane radarPane;
 
     private Client client;
     private String username;
@@ -49,13 +48,15 @@ public class RadarController {
     private Stage stage;
     private Scene scene;
     private Parent root;
+
     public void goHomeHandler(MouseEvent event) throws IOException {
         root = FXMLLoader.load(Objects.requireNonNull(MainApplication.class.getResource("main-view.fxml")));
-        stage = (Stage)((Node)event.getSource()).getScene().getWindow();
+        stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
         scene = new Scene(root);
         stage.setScene(scene);
         stage.show();
     }
+
     public void initialize() {
         // Initialize the radar circles' animation
         animateCircle(circle1, 1.0);
@@ -69,10 +70,9 @@ public class RadarController {
 
     private void getServers() {
 
-         s = new HashSet<>( client.getAvailableServers());
+        s = new HashSet<>(client.getAvailableServers());
 
     }
-
 
     public void radarInit(ActionEvent event, String username, Client client) {
         this.client = client;
@@ -85,16 +85,16 @@ public class RadarController {
         getServers();
         System.out.println(s);
         int totalLabels = s.size();
-        double radius = 180;  // Adjust radius as needed based on radar size
+        double radius = 180; // Adjust radius as needed based on radar size
         double centerX = (radarPane.getWidth() / 2) - 15;
         double centerY = (radarPane.getHeight() / 2) + 45;
         double angleIncrement = 360.0 / totalLabels;
 
         int index = 0;
         for (String str : s) {
-            double angle = Math.toRadians(angleIncrement * index);  // Convert angle to radians
-            double x = centerX + radius * Math.cos(angle) - 30;  // Subtract half the label width for centering
-            double y = centerY + radius * Math.sin(angle) - 10;  // Subtract half the label height for centering
+            double angle = Math.toRadians(angleIncrement * index); // Convert angle to radians
+            double x = centerX + radius * Math.cos(angle) - 30; // Subtract half the label width for centering
+            double y = centerY + radius * Math.sin(angle) - 10; // Subtract half the label height for centering
             Label box = createLabel(event, str, x, y);
             labelList.add(box);
             index++;
@@ -105,13 +105,13 @@ public class RadarController {
     private Label createLabel(ActionEvent event, String text, double x, double y) {
         System.out.println("text is : " + text);
         String[] parts = text.split(":");
-        String username = parts[0];  // Assuming `this.username` is defined
-        System.out.println("username is "+username);
-        String[] ipSegments = parts[1].split("\\.");  // Split IP by '.'
+        String username = parts[0]; // Assuming `this.username` is defined
+        System.out.println("username is " + username);
+        String[] ipSegments = parts[1].split("\\."); // Split IP by '.'
         String lastTwoSegments = ipSegments[2] + "." + ipSegments[3];
 
         String displayText = username + ": " + lastTwoSegments;
-        System.out.println("displaytext is "+displayText);
+        System.out.println("displaytext is " + displayText);
 
         Label label = new Label(displayText);
         label.setLayoutX(x);
@@ -120,24 +120,23 @@ public class RadarController {
         label.setStyle(
                 "-fx-background-radius: 5px;" +
                         "-fx-padding: 15;" +
-                        "-fx-background-color: #f0ece5;" +
+                        "-fx-background-color: #f7f2f2;" +
                         "-fx-font-size: 14px;" +
                         "-fx-font-weight: bold;" +
                         "-fx-text-fill: #333333;" +
-                        "-fx-font-family: 'Arial';"
-        );
+                        "-fx-font-family: 'Arial';");
 
         // Store the full text in UserData
-        label.setUserData(text);  // Full text stored here for click event
+        label.setUserData(text); // Full text stored here for click event
 
-        label.setTooltip(new Tooltip(text));  // Optional: show full text on hover
+        label.setTooltip(new Tooltip(text)); // Optional: show full text on hover
 
         // Set click event for label
         label.setOnMouseClicked(new EventHandler<MouseEvent>() {
             @Override
             public void handle(MouseEvent e) {
                 try {
-                    onLabelClick(event, label);  // Handle the click on this label
+                    onLabelClick(event, label); // Handle the click on this label
                 } catch (IOException ex) {
                     throw new RuntimeException(ex);
                 }
@@ -147,10 +146,9 @@ public class RadarController {
         return label;
     }
 
-
     // Event handler when a label is clicked
     private void onLabelClick(ActionEvent event, Label label) throws IOException {
-        String fullText = (String) label.getUserData();  // Retrieve the original full text
+        String fullText = (String) label.getUserData(); // Retrieve the original full text
         System.out.println("Clicked: " + fullText);
 
         String[] p = fullText.split(":");
@@ -170,7 +168,6 @@ public class RadarController {
         label.setStyle("-fx-border-color: red; -fx-padding: 5; -fx-background-color: yellow;");
     }
 
-
     // Method to animate radar circles
     private void animateCircle(Circle circle, double durationInSeconds) {
         ScaleTransition scaleTransition = new ScaleTransition(Duration.seconds(durationInSeconds), circle);
@@ -184,12 +181,13 @@ public class RadarController {
     }
 
     public void refreshLabels(ActionEvent event) {
-        // Clear only the labels from the radarPane, leaving other elements like circles and refresh button intact
+        // Clear only the labels from the radarPane, leaving other elements like circles
+        // and refresh button intact
         radarPane.getChildren().removeAll(labelList);
 
         // Refresh the labels
         labelList.clear();
-        addLabels(event);  // Adds the updated list of labels
+        addLabels(event); // Adds the updated list of labels
 
         // Add the refreshed list of labels to radarPane
         radarPane.getChildren().addAll(labelList);

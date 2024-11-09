@@ -32,21 +32,20 @@ public class RoomController {
     private Client client;
     private Server server;
     @FXML
-    private VBox fileListContainer;  // Reference to VBox in FXML
+    private VBox fileListContainer; // Reference to VBox in FXML
     private Set<String> previousFiles = new HashSet<>();
-
 
     private static final String RECEIVED_FILES_FOLDER = System.getProperty("user.home") + "\\Downloads\\/SwiftSend";
 
-//    private List<String> s=new ArrayList<>();
-//
-//    public void getS(){
-//        s= client.getAvailableServers();
-//        if(s.isEmpty()) getS();
-//    }
+    // private List<String> s=new ArrayList<>();
+    //
+    // public void getS(){
+    // s= client.getAvailableServers();
+    // if(s.isEmpty()) getS();
+    // }
 
-    public void roomInit(String username, Client client,Server server) throws IOException {
-        this.client = client;  // Set the client instance
+    public void roomInit(String username, Client client, Server server) throws IOException {
+        this.client = client; // Set the client instance
         this.server = server;
         client.start(this);
     }
@@ -54,19 +53,18 @@ public class RoomController {
     public void goHomeHandler(MouseEvent event) throws IOException {
         server.close();
         root = FXMLLoader.load(Objects.requireNonNull(MainApplication.class.getResource("main-view.fxml")));
-        stage = (Stage)((Node)event.getSource()).getScene().getWindow();
+        stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
         scene = new Scene(root);
         stage.setScene(scene);
         stage.show();
     }
 
+    // ============ FILE UPLOAD ==============
 
-//    ============ FILE UPLOAD ==============
-
-    public void handleClick(MouseEvent event){
+    public void handleClick(MouseEvent event) {
         FileChooser fc = new FileChooser();
-        fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("All Files","*.*"));
-        List<File> files= fc.showOpenMultipleDialog(null);
+        fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("All Files", "*.*"));
+        List<File> files = fc.showOpenMultipleDialog(null);
         if (client != null) {
             client.encryptAndUpload(files);
         } else {
@@ -75,26 +73,20 @@ public class RoomController {
 
     }
 
-
     @FXML
-    void handleFileOverEvent(DragEvent event)
-    {
+    void handleFileOverEvent(DragEvent event) {
 
         System.out.println("Drag");
         Dragboard db = event.getDragboard();
-        if (db.hasFiles())
-        {
+        if (db.hasFiles()) {
             event.acceptTransferModes(TransferMode.COPY);
-        }
-        else
-        {
+        } else {
             event.consume();
         }
     }
 
     @FXML
-    void handleFileDroppedEvent(DragEvent event)
-    {
+    void handleFileDroppedEvent(DragEvent event) {
 
         Dragboard db = event.getDragboard();
         List<File> files = db.getFiles();
@@ -107,29 +99,24 @@ public class RoomController {
 
     }
 
-
-
     // Method to open the file using the system's default application
-    private void openFile(File file){
-        try{
-            if(Desktop.isDesktopSupported()){
+    private void openFile(File file) {
+        try {
+            if (Desktop.isDesktopSupported()) {
                 Desktop desktop = Desktop.getDesktop();
                 desktop.open(file);
-            }
-            else{
+            } else {
                 System.out.println("System is not supported on your system");
             }
-        }
-        catch (IOException e) {
+        } catch (IOException e) {
             e.printStackTrace();
             System.out.println("Failed to open the file" + file.getName());
         }
     }
 
-    public void showFiles(){
+    public void showFiles() {
         File folder = new File(RECEIVED_FILES_FOLDER);
         File[] files = folder.listFiles();
-
 
         if (files != null) {
             Arrays.sort(files, Comparator.comparingLong(File::lastModified).reversed());
@@ -137,7 +124,6 @@ public class RoomController {
             for (File file : files) {
                 if (file.isFile()) {
                     String fileName = file.getName();
-
 
                     addReceivedFile(fileName, false);
                     previousFiles.add(fileName);
@@ -151,31 +137,29 @@ public class RoomController {
         File folder = new File(RECEIVED_FILES_FOLDER);
         File[] files = folder.listFiles();
 
-
         if (files != null) {
             Arrays.sort(files, Comparator.comparingLong(File::lastModified).reversed());
             fileListContainer.getChildren().clear(); // Clear existing labels to avoid duplicates
             for (File file : files) {
                 if (file.isFile()) {
                     String fileName = file.getName();
-                    boolean isNew=!previousFiles.contains(fileName);
-                    if(isNew){
+                    boolean isNew = !previousFiles.contains(fileName);
+                    if (isNew) {
                         addReceivedFile(fileName, true);
 
-//                        previousFiles.add(fileName);
-                    }
-                    else{
+                        // previousFiles.add(fileName);
+                    } else {
                         addReceivedFile(fileName, false);
 
                         previousFiles.add(fileName);
                     }
-
 
                 }
             }
         }
 
     }
+
     public void addReceivedFile(String fileName, boolean isNewFile) {
         Platform.runLater(() -> {
             Label fileLabel = new Label(fileName);
@@ -189,7 +173,7 @@ public class RoomController {
             // If this is a newly received file, apply a different style
             if (isNewFile) {
                 System.out.println(fileName + "is new file");
-                labelStyle += "-fx-background-color: #474663;";  // Greenish background for new files
+                labelStyle += "-fx-background-color: #0a0909;"; // Greenish background for new files
             }
 
             fileLabel.setStyle(labelStyle);
@@ -206,7 +190,5 @@ public class RoomController {
             fileListContainer.getChildren().add(fileLabel);
         });
     }
-
-
 
 }

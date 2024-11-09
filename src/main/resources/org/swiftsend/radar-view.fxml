@@ -68,7 +68,7 @@
 
                                     <!-- Centered Refresh Button with Icon -->
                                     <Button fx:id="refreshButton" onAction="#refreshLabels"
-                                        style="-fx-background-radius: 50%; -fx-background-color: transparent;">
+                                        style="-fx-background-radius: 50%; -fx-background-color: transparent; -fx-cursor: hand;">
                                         <graphic>
                                             <ImageView fitHeight="30" fitWidth="30"
                                                 pickOnBounds="true" preserveRatio="true">

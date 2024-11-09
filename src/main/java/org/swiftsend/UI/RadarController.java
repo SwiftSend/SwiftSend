@@ -124,7 +124,9 @@ public class RadarController {
                         "-fx-font-size: 14px;" +
                         "-fx-font-weight: bold;" +
                         "-fx-text-fill: #333333;" +
-                        "-fx-font-family: 'Arial';");
+                        "-fx-font-family: 'Arial';" +
+                        "-fx-cursor: hand;"
+                );
 
         // Store the full text in UserData
         label.setUserData(text); // Full text stored here for click event

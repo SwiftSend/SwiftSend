@@ -159,7 +159,7 @@ public class ClientController implements Runnable {
                 try {
                         client.output.writeUTF("ALERT");
                         client.output.writeUTF(serverUsername);
-                        client.output.writeUTF("Server is closing. You will be redirected to the Home screen in 3 seconds.");
+                        client.output.writeUTF("Server is closed");
                         client.output.flush();
                 } catch (IOException e) {
                     e.printStackTrace();

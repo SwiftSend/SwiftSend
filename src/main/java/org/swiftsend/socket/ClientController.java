@@ -1,5 +1,16 @@
 package org.swiftsend.socket;
 
+import javafx.application.Platform;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.ProgressBar;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
+import javafx.stage.StageStyle;
+
 import java.io.*;
 import java.net.Socket;
 import java.util.ArrayList;
@@ -12,6 +23,46 @@ public class ClientController implements Runnable {
     private DataInputStream input;
     private DataOutputStream output;
     private String username;
+    private Stage acceptClientStage;
+
+
+    private void acceptClient(String username) {
+//         Create and show the progress bar window
+        Platform.runLater(() -> {
+            acceptClientStage = new Stage();
+            acceptClientStage.initStyle(StageStyle.UTILITY);
+            Label msg=new Label("Do you want to add "+username+"?");
+            Button acceptBtn=new Button("Accept");
+            Button rejectBtn=new Button("Reject");
+
+            // Define button actions
+            acceptBtn.setOnAction(event -> {
+                allowClient(); // Set shouldAdd to true when Accept button is clicked
+                acceptClientStage.close();  // Close the window
+            });
+
+            rejectBtn.setOnAction(event -> {
+                declineClient();  // Set shouldAdd to false when Reject button is clicked
+                acceptClientStage.close();  // Close the window
+            });
+
+
+            StackPane root = new StackPane();
+            HBox buttonBox = new HBox(10, acceptBtn, rejectBtn);  // 10px spacing between buttons
+
+            // Center the buttons horizontally
+            buttonBox.setStyle("-fx-alignment: center;");
+
+            // VBox for vertical layout (Label on top, buttons below)
+            VBox vbox = new VBox(20, msg, buttonBox);
+            vbox.setStyle("-fx-alignment: center;");
+            root.getChildren().add(vbox);
+            Scene scene = new Scene(root, 450, 100);
+            acceptClientStage.setScene(scene);
+            acceptClientStage.show();
+        });
+    }
+
 
     public ClientController(Socket socket) {
         try {
@@ -20,12 +71,25 @@ public class ClientController implements Runnable {
             this.output = new DataOutputStream(socket.getOutputStream());
 
             this.username = input.readUTF();
-            clients.add(this);
-            broadcast(username + " joined the room");
+            acceptClient(username);
         } catch (IOException e) {
             e.printStackTrace();
         }
     }
+
+    public void allowClient(){
+        clients.add(this);
+        broadcast(username + " joined the room");
+    }
+    public void declineClient(){
+        try {
+            this.socket.close();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+        broadcast(username + " was rejected from the room");
+    }
+
 
     @Override
     public void run() {

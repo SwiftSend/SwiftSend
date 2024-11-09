@@ -73,7 +73,11 @@ public class RoomController {
         FileChooser fc = new FileChooser();
         fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("All Files","*.*"));
         List<File> files= fc.showOpenMultipleDialog(null);
-        encryptAndUpload(files);
+        if (client != null) {
+            client.encryptAndUpload(files);
+        } else {
+            System.err.println("Client not initialized.");
+        }
 
     }
 
@@ -100,57 +104,24 @@ public class RoomController {
 
         Dragboard db = event.getDragboard();
         List<File> files = db.getFiles();
-        encryptAndUpload(files);
-    }
 
-
-    private void encryptAndUpload(List<File> files){
         if (client != null) {
-            for (File file : files) {
-                System.out.println("Uploading file: " + file.getName());
-                client.sendFile(file);
-            }
+            client.encryptAndUpload(files);
         } else {
             System.err.println("Client not initialized.");
         }
 
-//            StringBuilder sb = new StringBuilder();
-//            try {
-//
-//                Encryptor encryptor=new Encryptor();
-//                byte key[]="abhishekabhishek".getBytes();
-//    //              converting file to string
-//                BufferedReader br = new BufferedReader(new FileReader(file));
-//                String line;
-//                while ((line = br.readLine()) != null) {
-//                    sb.append(encryptor.encrypt(line,key)).append("\n");
-//                }
-//
-//    //                encryption process
-////                get key from user must have 16 characters
-////                can include spaces
-////                String op=encryptor.encrypt(sb.toString(),key);
-//    //                final encrypted data will be present in the op string
-//
-//    //            =====CODE TO UPLOAD FILE====
-//
-//
-//    //                testing stuff
-//                System.out.println(sb.toString());
-//
-//
-//                br = new BufferedReader(new StringReader(sb.toString()));
-//                StringBuilder op=new StringBuilder();
-//                while ((line = br.readLine()) != null) {
-//                    op.append(encryptor.decrypt(line,key)).append("\n");
-//                }
-////                String og= encryptor.decrypt(sb.toString(),key);
-//                System.out.println(op.toString());
-//
-//            }catch (Exception e){
-//                e.printStackTrace();
-//            }
-
-
     }
+
+
+//    private void encryptAndUpload(List<File> files){
+//        for (File file : files) {
+//            System.out.println("Uploading file: " + file.getName());
+//            boolean check=client.sendFile(file);
+//
+//            int x=0;
+//            while(x<10000)
+//                x++;
+//        }
+//    }
 }

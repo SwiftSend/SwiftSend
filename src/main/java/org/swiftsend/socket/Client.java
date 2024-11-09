@@ -13,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.Date;
 import java.util.HashSet;
+import java.util.List;
 
 import org.swiftsend.UI.NotificationController;
 import org.swiftsend.utils.Encryptor;
@@ -113,15 +114,29 @@ public class Client implements Runnable {
             return encryptor.decrypt(file,decryptedFile,key);
     }
 
-    public void sendFile(File file) {
+
+    public void encryptAndUpload (List<File> files){
+        new Thread(()->{
+
+            for (File file : files) {
+                System.out.println("Uploading file: " + file.getName());
+                boolean check=sendFile(file);
+
+            }
+
+        }).start();
+    }
+
+
+    public boolean sendFile(File file) {
         // Show the progress bar window
         showProgressBar(file.getName(), file.length());
-        new Thread(() -> {
+
             try {
                 if (socket.isConnected()) {
                     if (!file.exists()) {
                         System.out.println("File not found, please try again.");
-                        return;
+                        return false;
                     }
 
 //                    encrypting file
@@ -155,7 +170,8 @@ public class Client implements Runnable {
                 // Close the progress bar after sending the file
                 closeProgressBar();
             }
-        }).start();
+
+        return true;
     }
 
 

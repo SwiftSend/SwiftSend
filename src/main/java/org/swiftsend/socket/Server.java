@@ -32,6 +32,7 @@ public class Server implements Runnable {
         try {
             while (!serverSocket.isClosed()) {
                 Socket socket = serverSocket.accept();
+
                 System.out.println("Accepted connection from " + socket.getRemoteSocketAddress());
 
                 ClientController clientController = new ClientController(socket);

@@ -111,17 +111,10 @@ public class RadarController {
 
     // Helper method to create and return a clickable label
     private Label createLabel(ActionEvent event, String text, double x, double y) {
-        System.out.println("text is : " + text);
         String[] parts = text.split(":");
-        String username = parts[0]; // Assuming `this.username` is defined
-        System.out.println("username is " + username);
-        String[] ipSegments = parts[1].split("\\."); // Split IP by '.'
-        String lastTwoSegments = ipSegments[2] + "." + ipSegments[3];
 
-        String displayText = username + ": " + lastTwoSegments;
-        System.out.println("displaytext is " + displayText);
 
-        Label label = new Label(displayText);
+        Label label = new Label(parts[0]);
         label.setLayoutX(x);
         label.setLayoutY(y);
 
@@ -213,7 +206,6 @@ public class RadarController {
 
         // Refresh the labels
         labelList.clear();
-        int x=0;
 
         addLabels(event); // Adds the updated list of labels
 

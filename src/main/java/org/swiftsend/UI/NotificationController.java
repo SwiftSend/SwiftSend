@@ -32,7 +32,7 @@ public class NotificationController {
         showToast("You have a new message!", 3000);
     }
 
-    private void showToast(String message, int duration) {
+    public void showToast(String message, int duration) {
         // Create a new stage for the toast notification
         Stage toast = new Stage();
         toast.initStyle(StageStyle.TRANSPARENT);

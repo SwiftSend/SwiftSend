@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.shape.Circle?>
+
+<StackPane xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.swiftsend.UI.RadarController">
+    <!-- Multiple hollow concentric circles -->
+    <Circle fx:id="circle1" radius="20" stroke="black" fill="transparent" strokeWidth="2" />
+    <Circle fx:id="circle2" radius="40" stroke="black" fill="transparent" strokeWidth="2" />
+    <Circle fx:id="circle3" radius="60" stroke="black" fill="transparent" strokeWidth="2" />
+    <Circle fx:id="circle4" radius="80" stroke="black" fill="transparent" strokeWidth="2" />
+</StackPane>

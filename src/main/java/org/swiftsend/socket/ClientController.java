@@ -36,23 +36,28 @@ public class ClientController implements Runnable {
                 long fileSize = input.readLong();
 
                 broadcast(recipientUsername+" send file");
-                for (ClientController client : clients) {
-                    if (!client.username.equals(username)) {
+                if (!clients.isEmpty()) {
+                    for (ClientController client : clients) {
+                        if(client.username.equals((username))) continue;
                         client.output.writeUTF("FILE");
                         client.output.writeUTF(fileName);
                         client.output.writeLong(fileSize);
+                    }
 
-                        byte[] buffer = new byte[4096];
-                        int bytesRead;
-                        long remaining = fileSize;
+                    byte[] buffer = new byte[4096];
+                    int bytesRead;
+                    long remaining = fileSize;
 
-                        while (remaining > 0 && (bytesRead = input.read(buffer, 0, (int) Math.min(buffer.length, remaining))) != -1) {
-                            client.output.write(buffer, 0, bytesRead);
-                            remaining -= bytesRead;
-                        }
+                    while (remaining > 0 && (bytesRead = input.read(buffer, 0, (int) Math.min(buffer.length, remaining))) != -1) {
+                        for (ClientController client : clients)
+                            if(!client.username.equals((username)))
+                                client.output.write(buffer, 0, bytesRead);
+                        remaining -= bytesRead;
+                    }
 
-                        client.output.flush();
-                        break;
+                    for (ClientController client : clients) {
+                        if(client.username.equals((username))) continue;
+                            client.output.flush();
                     }
                 }
             }

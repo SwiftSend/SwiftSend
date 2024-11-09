@@ -32,13 +32,22 @@ public class JoinRoomController {
         stage.show();
     }
 
+
+
+
     public void handleJoinRoom(ActionEvent event) throws IOException {
-        FXMLLoader loader = new FXMLLoader(MainApplication.class.getResource("room-view.fxml"));
+        FXMLLoader loader = new FXMLLoader(MainApplication.class.getResource("radar-view.fxml"));
         root = loader.load();
 
+        Client client = new Client(username.getText());
+        client.listenForServerBroadcast();
+
+        RadarController radarController= loader.getController();
+        radarController.radarInit(event,username.getText(),client);
+
         // Get the controller instance associated with room-view.fxml
-        RoomController roomController = loader.getController();
-        roomController.roomInit(username.getText());
+//        RoomController roomController = loader.getController();
+//        roomController.roomInit(username.getText(),client);
 
         stage = (Stage)((Node) event.getSource()).getScene().getWindow();
         scene = new Scene(root);

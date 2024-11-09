@@ -12,6 +12,7 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tooltip;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Pane;
 import javafx.scene.shape.Circle;
@@ -67,8 +68,11 @@ public class RadarController {
     }
 
     private void getServers() {
-        s = new HashSet<>( client.getAvailableServers());
+
+         s = new HashSet<>( client.getAvailableServers());
+
     }
+
 
     public void radarInit(ActionEvent event, String username, Client client) {
         this.client = client;
@@ -99,21 +103,34 @@ public class RadarController {
 
     // Helper method to create and return a clickable label
     private Label createLabel(ActionEvent event, String text, double x, double y) {
-        Label label = new Label(text);
+        System.out.println("text is : " + text);
+        String[] parts = text.split(":");
+        String username = parts[0];  // Assuming `this.username` is defined
+        System.out.println("username is "+username);
+        String[] ipSegments = parts[1].split("\\.");  // Split IP by '.'
+        String lastTwoSegments = ipSegments[2] + "." + ipSegments[3];
+
+        String displayText = username + ": " + lastTwoSegments;
+        System.out.println("displaytext is "+displayText);
+
+        Label label = new Label(displayText);
         label.setLayoutX(x);
         label.setLayoutY(y);
-//        label.setStyle("-fx-background-radius: 5px; -fx-padding: 15; -fx-background-color: #f0ece5;");
 
         label.setStyle(
                 "-fx-background-radius: 5px;" +
                         "-fx-padding: 15;" +
                         "-fx-background-color: #f0ece5;" +
-                        "-fx-font-size: 14px;" +          // Font size
-                        "-fx-font-weight: bold;" +        // Font weight (e.g., bold, normal)
-                        "-fx-text-fill: #333333;" +       // Font color
-                        "-fx-font-family: 'Arial';"       // Font family (e.g., Arial, Helvetica)
+                        "-fx-font-size: 14px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-text-fill: #333333;" +
+                        "-fx-font-family: 'Arial';"
         );
 
+        // Store the full text in UserData
+        label.setUserData(text);  // Full text stored here for click event
+
+        label.setTooltip(new Tooltip(text));  // Optional: show full text on hover
 
         // Set click event for label
         label.setOnMouseClicked(new EventHandler<MouseEvent>() {
@@ -130,11 +147,13 @@ public class RadarController {
         return label;
     }
 
+
     // Event handler when a label is clicked
     private void onLabelClick(ActionEvent event, Label label) throws IOException {
-        System.out.println("Clicked: " + label.getText());
-        String str = label.getText();
-        String[] p = str.split(":");
+        String fullText = (String) label.getUserData();  // Retrieve the original full text
+        System.out.println("Clicked: " + fullText);
+
+        String[] p = fullText.split(":");
         client.connectToServer(p[1], Integer.parseInt(p[2]));
 
         FXMLLoader loader = new FXMLLoader(MainApplication.class.getResource("room-view.fxml"));
@@ -150,6 +169,7 @@ public class RadarController {
 
         label.setStyle("-fx-border-color: red; -fx-padding: 5; -fx-background-color: yellow;");
     }
+
 
     // Method to animate radar circles
     private void animateCircle(Circle circle, double durationInSeconds) {

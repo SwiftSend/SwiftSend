@@ -1,9 +1,11 @@
 package org.swiftsend.socket;
 
 import javafx.application.Platform;
+import javafx.fxml.FXML;
 import javafx.scene.Scene;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 
@@ -15,6 +17,7 @@ import java.util.Date;
 import java.util.HashSet;
 
 import org.swiftsend.UI.NotificationController;
+import org.swiftsend.UI.RoomController;
 import org.swiftsend.utils.Encryptor;
 
 
@@ -22,6 +25,7 @@ public class Client implements Runnable {
 
     private final NotificationController notificationController;
 
+    private RoomController roomController;
 
     private int serverPort;
     private Socket socket;
@@ -37,6 +41,7 @@ public class Client implements Runnable {
     private Stage progressStage;
     private ProgressBar progressBar;
 
+
     public Client(String username) throws IOException {
         this.username = username;
         this.notificationController = new NotificationController(); // Initialize the NotificationController
@@ -44,7 +49,9 @@ public class Client implements Runnable {
         Files.createDirectories(Paths.get(TEMP_FILES_FOLDER));
         System.out.println("Client " + username + " started");
     }
-    public void start() {
+    public void start(RoomController roomController) {
+        this.roomController=roomController;
+        roomController.showFiles();
         new Thread(this).start();
     }
 
@@ -196,6 +203,9 @@ public class Client implements Runnable {
 
 
 
+
+
+
     public void listenForFile() {
         new Thread(() -> {
             try {
@@ -232,6 +242,11 @@ public class Client implements Runnable {
 
                             System.out.println("File received successfully: " + fileName);
                             Platform.runLater(() -> notificationController.showToast("File received successfully!", 3000));
+
+                            Platform.runLater(() -> roomController.updateReceivedFilesList());
+
+
+
                         }
                     }
                 }

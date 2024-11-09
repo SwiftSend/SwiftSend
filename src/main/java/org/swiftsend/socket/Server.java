@@ -34,13 +34,20 @@ public class Server implements Runnable {
 
         try {
             while (!serverSocket.isClosed() && !serverStopped) {
-                Socket socket = serverSocket.accept();
-
-                System.out.println("Accepted connection from " + socket.getRemoteSocketAddress());
-                ClientController clientController = new ClientController(socket);
-                this.clientController=clientController;
-                Thread clientThread = new Thread(clientController);
-                clientThread.start();
+                try {
+                    Socket socket = serverSocket.accept(); // This line may throw SocketException when the socket is closed
+                    System.out.println("Accepted connection from " + socket.getRemoteSocketAddress());
+                    ClientController clientController = new ClientController(socket);
+                    this.clientController = clientController;
+                    Thread clientThread = new Thread(clientController);
+                    clientThread.start();
+                } catch (SocketException e) {
+                    if (serverStopped) {
+                        System.out.println("Server stopped accepting connections.");
+                        break;
+                    }
+                    e.printStackTrace(); // Log unexpected SocketExceptions
+                }
             }
         } catch (IOException e) {
             e.printStackTrace();
@@ -80,7 +87,11 @@ public class Server implements Runnable {
     public void close() {
         try {
             clientController.close(username);
-            if(serverStopped == false) serverStopped =true;
+            serverStopped =true;
+            if (serverSocket != null && !serverSocket.isClosed()) {
+                serverSocket.close();
+                System.out.println("Server closed.");
+            }
             System.out.println("Server closed.");
         } catch (Exception e) {
             e.printStackTrace();

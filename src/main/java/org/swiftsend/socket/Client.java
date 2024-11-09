@@ -86,6 +86,10 @@ public class Client implements Runnable {
         return availableServers;
     }
 
+    public void clearServers() {
+        availableServers.clear();
+    }
+
     public void listenForServerBroadcast() {
         new Thread(() -> {
             try (MulticastSocket broadcastSocket = new MulticastSocket(BROADCAST_PORT)) {
@@ -241,14 +245,15 @@ public class Client implements Runnable {
                         String message = input.readUTF();
                         System.out.println(message);
                     } else if("ALERT".equals(messageType)){
-                        String username = input.readUTF();
-                        if(username.equals(this.username)){
+                        String serverUsername = input.readUTF();
+                        String alert = input.readUTF();
+
+                        if(serverUsername.equals(this.username)){
                             continue;
                         }
-                        String alert = input.readUTF();
-                        System.out.println("heloisaohlash check bbhuwan");
                         new SendHome("Server Terminated",primaryStage).sendHomeInitiator();
 
+                        shutdown();
                     }else if ("FILE".equals(messageType)) {
                         String fileName = input.readUTF();
                         long fileSize = input.readLong();
@@ -292,8 +297,15 @@ public class Client implements Runnable {
         }).start();
     }
 
-
-
-
+    public void shutdown() {
+        try {
+            if (socket != null && !socket.isClosed()) {
+                socket.close();
+                System.out.println("Client socket closed.");
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
 
 }

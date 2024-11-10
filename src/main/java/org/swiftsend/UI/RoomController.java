@@ -32,8 +32,13 @@ public class RoomController {
     private Parent root;
     private Client client;
     private Server server;
+    private String username;
     @FXML
     private VBox fileListContainer; // Reference to VBox in FXML
+
+    @FXML
+    private Label userID;
+
     private Set<String> previousFiles = new HashSet<>();
 
     private static final String RECEIVED_FILES_FOLDER = System.getProperty("user.home") + "\\Downloads\\/SwiftSend";
@@ -48,6 +53,8 @@ public class RoomController {
     public void roomInit(String username, Client client, Server server) throws IOException {
         this.client = client; // Set the client instance
         this.server = server;
+        this.username=username;
+        userID.setText("User: "+this.username);
         client.start(this);
     }
 
@@ -61,7 +68,8 @@ public class RoomController {
     }
 
     public void goHomeHandler(MouseEvent event) throws IOException {
-        server.close();
+        if(server!=null)
+            server.close();
         root = FXMLLoader.load(Objects.requireNonNull(MainApplication.class.getResource("main-view.fxml")));
         stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
         scene = new Scene(root);
@@ -183,7 +191,7 @@ public class RoomController {
             // If this is a newly received file, apply a different style
             if (isNewFile) {
                 System.out.println(fileName + "is new file");
-                labelStyle += "-fx-background-color: #0a0909;"; // Greenish background for new files
+                labelStyle += "-fx-background-color: #0D300E"; // Greenish background for new files
             }
 
             fileLabel.setStyle(labelStyle);

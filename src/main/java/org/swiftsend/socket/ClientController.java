@@ -23,13 +23,13 @@ public class ClientController implements Runnable {
     private DataInputStream input;
     private DataOutputStream output;
     private String username;
-    private Stage acceptClientStage;
+
 
 
     private void acceptClient(String username) {
 //         Create and show the progress bar window
         Platform.runLater(() -> {
-            acceptClientStage = new Stage();
+            Stage acceptClientStage = new Stage();
             acceptClientStage.initStyle(StageStyle.UTILITY);
             Label msg=new Label("Do you want to add "+username+"?");
             Button acceptBtn=new Button("Accept");
@@ -79,15 +79,29 @@ public class ClientController implements Runnable {
 
     public void allowClient(){
         clients.add(this);
+        System.out.println("asdf "+username);
+            for (ClientController client : clients) {
+                try {
+                    client.output.writeUTF("ACCEPT"+username);
+                    client.output.flush();
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            }
         broadcast(username + " joined the room");
     }
     public void declineClient(){
-        try {
-            this.socket.close();
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-        broadcast(username + " was rejected from the room");
+            clients.add(this);
+            for (ClientController client : clients) {
+                try {
+                    client.output.writeUTF("REJECT"+username);
+                    client.output.flush();
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            }
+            clients.remove(this);
+
     }
 
     @Override
@@ -120,7 +134,7 @@ public class ClientController implements Runnable {
 
                     for (ClientController client : clients) {
                         if(client.username.equals((username))) continue;
-                            client.output.flush();
+                        client.output.flush();
                     }
                 }
             }
@@ -157,10 +171,10 @@ public class ClientController implements Runnable {
         new Thread(() -> {
             for (ClientController client : clients) {
                 try {
-                        client.output.writeUTF("ALERT");
-                        client.output.writeUTF(serverUsername);
-                        client.output.writeUTF("Server is closing. You will be redirected to the Home screen in 3 seconds.");
-                        client.output.flush();
+                    client.output.writeUTF("ALERT");
+                    client.output.writeUTF(serverUsername);
+                    client.output.writeUTF("Server is closed");
+                    client.output.flush();
                 } catch (IOException e) {
                     e.printStackTrace();
                 }

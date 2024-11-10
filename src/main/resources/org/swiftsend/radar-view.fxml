@@ -1,41 +1,47 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.*?>
-<?import javafx.scene.image.*?>
-<?import javafx.scene.layout.*?>
-<?import javafx.scene.shape.*?>
-<?import javafx.scene.text.*?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+<?import javafx.scene.text.Font?>
+<?import javafx.scene.text.Text?>
 
-<AnchorPane fx:id="radarPane" prefHeight="750.0" prefWidth="1200.0"
-    style="-fx-background-color: #f7f2f2;" xmlns="http://javafx.com/javafx/17.0.12"
-    xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.swiftsend.UI.RadarController">
+<AnchorPane fx:id="radarPane" prefHeight="750.0" prefWidth="1200.0" style="-fx-background-color: #f7f2f2;" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.swiftsend.UI.RadarController">
     <children>
-        <VBox alignment="CENTER" spacing="30" AnchorPane.bottomAnchor="50.0"
-            AnchorPane.leftAnchor="50.0" AnchorPane.rightAnchor="50.0" AnchorPane.topAnchor="50.0">
+        <VBox alignment="CENTER" spacing="30" AnchorPane.bottomAnchor="50.0" AnchorPane.leftAnchor="50.0" AnchorPane.rightAnchor="50.0" AnchorPane.topAnchor="50.0">
             <children>
                 <!-- Header section with logo and title -->
-                <HBox alignment="CENTER" spacing="20">
+                <HBox alignment="CENTER" prefHeight="136.0" prefWidth="1100.0" spacing="20">
                     <children>
-                        <ImageView fitHeight="80.0" fitWidth="130.0" onMouseClicked="#goHomeHandler"
-                            pickOnBounds="true" preserveRatio="true">
+                        <ImageView fitHeight="80.0" fitWidth="130.0" onMouseClicked="#goHomeHandler" pickOnBounds="true" preserveRatio="true">
                             <image>
                                 <Image url="@assets/swift.png" />
                             </image>
                         </ImageView>
-                        <Text fill="#0a0909"
-                            style="-fx-font-family: 'Matura MT Script Capitals'; -fx-font-size: 69;"
-                            text="Select Room">
+                        <Text fill="#0a0909" style="-fx-font-family: 'Matura MT Script Capitals'; -fx-font-size: 69;" text="Select Room" wrappingWidth="399.984375">
                             <font>
                                 <Font size="69.0" />
                             </font>
                         </Text>
                     </children>
                 </HBox>
+            <Label fx:id="userID" style="-fx-font-family: 'TektonPro-BoldCond';">
+               <font>
+                  <Font size="30.0" />
+               </font>
+            </Label>
 
                 <!-- Main GridPane containing radar and button -->
-                <GridPane hgap="20"
-                    style="-fx-background-color: #0a0909; -fx-background-radius: 20px;" vgap="5"
-                    VBox.vgrow="ALWAYS">
+                <GridPane hgap="20" prefWidth="1100.0" style="-fx-background-color: #0a0909; -fx-background-radius: 20px;" vgap="5" VBox.vgrow="ALWAYS">
                     <columnConstraints>
                         <ColumnConstraints hgrow="ALWAYS" />
                         <ColumnConstraints hgrow="SOMETIMES" />
@@ -46,32 +52,20 @@
                     </rowConstraints>
                     <children>
                         <!-- VBox to center align components vertically in GridPane -->
-                        <VBox alignment="CENTER" spacing="20" GridPane.columnIndex="1"
-                            GridPane.rowIndex="0">
+                        <VBox alignment="CENTER" prefHeight="530.0" prefWidth="300.0" spacing="20" GridPane.columnIndex="1" GridPane.rowIndex="0">
                             <children>
                                 <!-- Centered StackPane for radar animation and refresh button -->
-                                <StackPane fx:id="centeredStack" prefWidth="300" prefHeight="300"
-                                    maxWidth="300" maxHeight="300">
+                                <StackPane fx:id="centeredStack" maxHeight="300" maxWidth="300" prefHeight="300" prefWidth="300">
                                     <!-- Concentric circles for radar -->
-                                    <Circle fx:id="circle1" centerX="150" centerY="150"
-                                        fill="transparent" radius="40" stroke="#b6bbc4"
-                                        strokeWidth="2" />
-                                    <Circle fx:id="circle2" centerX="150" centerY="150"
-                                        fill="transparent" radius="80" stroke="#b6bbc4"
-                                        strokeWidth="2" />
-                                    <Circle fx:id="circle3" centerX="150" centerY="150"
-                                        fill="transparent" radius="120" stroke="#b6bbc4"
-                                        strokeWidth="2" />
-                                    <Circle fx:id="circle4" centerX="150" centerY="150"
-                                        fill="transparent" radius="140" stroke="#b6bbc4"
-                                        strokeWidth="2" />
+                                    <Circle fx:id="circle1" centerX="150" centerY="150" fill="transparent" radius="40" stroke="#b6bbc4" strokeWidth="2" />
+                                    <Circle fx:id="circle2" centerX="150" centerY="150" fill="transparent" radius="80" stroke="#b6bbc4" strokeWidth="2" />
+                                    <Circle fx:id="circle3" centerX="150" centerY="150" fill="transparent" radius="120" stroke="#b6bbc4" strokeWidth="2" />
+                                    <Circle fx:id="circle4" centerX="150" centerY="150" fill="transparent" radius="140" stroke="#b6bbc4" strokeWidth="2" />
 
                                     <!-- Centered Refresh Button with Icon -->
-                                    <Button fx:id="refreshButton" onAction="#refreshLabels"
-                                        style="-fx-background-radius: 50%; -fx-background-color: transparent; -fx-cursor: hand;">
+                                    <Button fx:id="refreshButton" onAction="#refreshLabels" style="-fx-background-radius: 50%; -fx-background-color: transparent; -fx-cursor: hand;">
                                         <graphic>
-                                            <ImageView fitHeight="30" fitWidth="30"
-                                                pickOnBounds="true" preserveRatio="true">
+                                            <ImageView fitHeight="30" fitWidth="30" pickOnBounds="true" preserveRatio="true">
                                                 <image>
                                                     <Image url="@assets/refresh_icon.png" />
                                                 </image>

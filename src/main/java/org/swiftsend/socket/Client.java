@@ -2,13 +2,14 @@ package org.swiftsend.socket;
 
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 
-import java.awt.event.MouseEvent;
 import java.io.*;
 import java.net.*;
 import java.nio.file.Files;
@@ -16,15 +17,19 @@ import java.nio.file.Paths;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 
+import org.swiftsend.MainApplication;
 import org.swiftsend.UI.NotificationController;
 import org.swiftsend.UI.RoomController;
 import org.swiftsend.utils.Encryptor;
+import org.swiftsend.utils.InteractiveNotification;
 
 
 public class Client implements Runnable {
 
     private final NotificationController notificationController;
+    private Stage primaryStage;
 
     private RoomController roomController;
 
@@ -43,8 +48,10 @@ public class Client implements Runnable {
     private Stage progressStage;
     private ProgressBar progressBar;
 
-    public Client(String username) throws IOException {
+    public Client(String username, Stage primaryStage) throws IOException {
         this.username = username;
+        this.primaryStage=primaryStage;
+        System.out.println("this.primaryStage"+this.primaryStage);
         this.notificationController = new NotificationController(); // Initialize the NotificationController
         Files.createDirectories(Paths.get(RECEIVED_FILES_FOLDER));
         Files.createDirectories(Paths.get(TEMP_FILES_FOLDER));
@@ -57,20 +64,36 @@ public class Client implements Runnable {
     }
 
 
+    private boolean isServerAvailable(String host, int port) {
+        try (Socket socket = new Socket()) {
+            socket.connect(new InetSocketAddress(host, port), 2000); // 2000 ms timeout
+            return true; // Server is available
+        } catch (IOException e) {
+            return false; // Server is not available
+        }
+    }
+
+    public DataInputStream inputGetter(){
+        return this.input;
+    }
+
     @Override
     public void run() {
         try {
             if (socket != null && socket.isClosed() == false) {
-                output.writeUTF(username);
-                output.flush();
+
                 listen();
             }
-        } catch (IOException e) {
+        } catch (Exception e) {
             throw new RuntimeException(e);
         }
     }
     public HashSet<String> getAvailableServers() {
         return availableServers;
+    }
+
+    public void clearServers() {
+        availableServers.clear();
     }
 
     public void listenForServerBroadcast() {
@@ -99,6 +122,8 @@ public class Client implements Runnable {
         this.socket = new Socket(serverIP, port);
         this.input = new DataInputStream(socket.getInputStream());
         this.output = new DataOutputStream(socket.getOutputStream());
+        output.writeUTF(username);
+        output.flush();
     }
 
 
@@ -137,6 +162,7 @@ public class Client implements Runnable {
 
     public boolean sendFile(File file) {
         // Show the progress bar window
+
         showProgressBar(file.getName(), file.length());
 
         try {
@@ -188,10 +214,10 @@ public class Client implements Runnable {
 
 
     private void showProgressBar(String fileName, long totalFileSize) {
-//         Create and show the progress bar window
         Platform.runLater(() -> {
             progressStage = new Stage();
             progressStage.initStyle(StageStyle.UTILITY);
+            progressStage.setAlwaysOnTop(true);
             progressBar = new ProgressBar(0);
             progressBar.setMaxWidth(400);
             StackPane root = new StackPane();
@@ -228,14 +254,14 @@ public class Client implements Runnable {
                         String message = input.readUTF();
                         System.out.println(message);
                     } else if("ALERT".equals(messageType)){
-                        String username = input.readUTF();
-                        if(username.equals(this.username)){
+                        String serverUsername = input.readUTF();
+                        String alert = input.readUTF();
+
+                        if(serverUsername.equals(this.username)){
                             continue;
                         }
-                        String alert = input.readUTF();
-                        System.out.println("heloisaohlash check bbhuwan");
-                        Platform.runLater(() -> notificationController.showToast(alert, 30000));
-
+                        new InteractiveNotification("Server Terminated!!").display();
+                        sendHome();
                     }else if ("FILE".equals(messageType)) {
                         String fileName = input.readUTF();
                         long fileSize = input.readLong();
@@ -278,4 +304,29 @@ public class Client implements Runnable {
             }
         }).start();
     }
+
+    public void sendHome() throws IOException {
+        Platform.runLater(() -> {
+            if (primaryStage == null) {
+                System.err.println("Error: primaryStage is null.");
+                return; // Prevent null pointer exception
+            }
+
+            Parent homeRoot = null;
+            try {
+                homeRoot = FXMLLoader.load(Objects.requireNonNull(MainApplication.class.getResource("main-view.fxml")));
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+            Scene scene = new Scene(homeRoot);
+            primaryStage.setScene(scene);
+            primaryStage.show();
+        });
+    }
+
+
+
+
+
+
 }

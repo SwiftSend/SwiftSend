@@ -13,6 +13,7 @@ import org.swiftsend.MainApplication;
 import org.swiftsend.socket.Client;
 
 import java.io.IOException;
+import java.net.InetAddress;
 import java.util.Objects;
 
 public class JoinRoomController {
@@ -23,6 +24,13 @@ public class JoinRoomController {
     private Stage stage;
     private Scene scene;
     private Parent root;
+    private Stage primaryStage;
+
+    public void joinRoomInit(Stage stage){
+        this.primaryStage=stage;
+        System.out.println(this.primaryStage);
+    }
+
 
     public void goHomeHandler(MouseEvent event) throws IOException {
         root = FXMLLoader.load(Objects.requireNonNull(MainApplication.class.getResource("main-view.fxml")));
@@ -38,12 +46,16 @@ public class JoinRoomController {
     public void handleJoinRoom(ActionEvent event) throws IOException {
         FXMLLoader loader = new FXMLLoader(MainApplication.class.getResource("radar-view.fxml"));
         root = loader.load();
+        String myIPAddress = InetAddress.getLocalHost().getHostAddress();
+        String[] ipSegments = myIPAddress.split("\\."); // Split IP by '.'
+        String lastTwoSegments = ipSegments[2] + ipSegments[3];
 
-        Client client = new Client(username.getText());
+        String fullUsername = username.getText() + "_" + lastTwoSegments;
+        Client client = new Client(fullUsername,this.primaryStage);
         client.listenForServerBroadcast();
 
         RadarController radarController= loader.getController();
-        radarController.radarInit(event,username.getText(),client);
+        radarController.radarInit(event,fullUsername,client);
 
         // Get the controller instance associated with room-view.fxml
 //        RoomController roomController = loader.getController();

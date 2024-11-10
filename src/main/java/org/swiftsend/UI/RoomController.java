@@ -54,7 +54,7 @@ public class RoomController {
         this.client = client; // Set the client instance
         this.server = server;
         this.username=username;
-        userID.setText("User: "+username);
+        userID.setText("User: "+this.username);
         client.start(this);
     }
 
@@ -68,7 +68,8 @@ public class RoomController {
     }
 
     public void goHomeHandler(MouseEvent event) throws IOException {
-        server.close();
+        if(server!=null)
+            server.close();
         root = FXMLLoader.load(Objects.requireNonNull(MainApplication.class.getResource("main-view.fxml")));
         stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
         scene = new Scene(root);

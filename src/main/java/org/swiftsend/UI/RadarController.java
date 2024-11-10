@@ -163,26 +163,29 @@ public class RadarController {
     }
 
 
-//    public void listen() {
-//        new Thread(() -> {
-//            try {
-//                while (socket.isConnected()) {
-//                    String msg = input.readUTF();
-//                    if (msg.equals("ACCEPT")) {
-//                        System.out.println("yeah");
-//                    } else if(msg.equals("REJECT")){
-//                        System.out.println("naah");
-//
-//                    }
-//                }
-//            } catch (EOFException e) {
-//                System.out.println("Connection closed by server.");
-//            } catch (Exception e) {
-//                e.printStackTrace();
-//            }
-//        }).start();
-//    }
-//
+
+    public boolean listenforConnection(DataInputStream input) {
+            try {
+                while (true) {
+                    String messageType = input.readUTF();
+                    System.out.println(messageType);
+                    if (messageType.equals("ACCEPT"+username)) {
+                        System.out.println("yeah "+this.username);
+                        return true;
+                    }else if(messageType.equals("REJECT"+username)){
+                        System.out.println("naah"+this.username);
+                        return false;
+
+                    }
+                }
+            } catch (EOFException e) {
+                System.out.println("Connection closed by server.");
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+
+        return false;
+    }
 
     private void onLabelClick(ActionEvent event, Label label) throws IOException {
         String fullText = (String) label.getUserData(); // Retrieve the original full text
@@ -194,8 +197,17 @@ public class RadarController {
 
         if (isServerAvailable(host, port)) {
             client.connectToServer(host, port);
+            boolean isAccepted=false;
+            isAccepted=listenforConnection(client.input);
 
+            if(isAccepted){
+                new NotificationController().showToast("Connected",1000);
+            }
 
+            if(!isAccepted){
+                new NotificationController().showToast("Rejected",1000);
+                return;
+            }
 
             FXMLLoader loader = new FXMLLoader(MainApplication.class.getResource("room-view.fxml"));
             Parent root = loader.load();

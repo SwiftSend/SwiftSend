@@ -36,7 +36,7 @@ public class Client implements Runnable {
     public ActionEvent event;
     private int serverPort;
     private Socket socket;
-    private DataInputStream input;
+    public DataInputStream input;
     private DataOutputStream output;
     private String username;
     private String key = "AbhishekAbhishek";
@@ -47,6 +47,8 @@ public class Client implements Runnable {
     private static final String TEMP_FILES_FOLDER = "src/temp_files";
     private Stage progressStage;
     private ProgressBar progressBar;
+    public boolean isAccepted=false;
+    public boolean isRejected=false;
 
     public Client(String username, Stage primaryStage) throws IOException {
         this.username = username;
@@ -77,11 +79,10 @@ public class Client implements Runnable {
     public void run() {
         try {
             if (socket != null && socket.isClosed() == false) {
-                output.writeUTF(username);
-                output.flush();
+
                 listen();
             }
-        } catch (IOException e) {
+        } catch (Exception e) {
             throw new RuntimeException(e);
         }
     }
@@ -119,6 +120,8 @@ public class Client implements Runnable {
         this.socket = new Socket(serverIP, port);
         this.input = new DataInputStream(socket.getInputStream());
         this.output = new DataOutputStream(socket.getOutputStream());
+        output.writeUTF(username);
+        output.flush();
     }
 
 
@@ -320,6 +323,8 @@ public class Client implements Runnable {
             primaryStage.show();
         });
     }
+
+
 
 
 

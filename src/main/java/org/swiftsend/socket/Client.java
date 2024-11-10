@@ -36,7 +36,7 @@ public class Client implements Runnable {
     public ActionEvent event;
     private int serverPort;
     private Socket socket;
-    public DataInputStream input;
+    private DataInputStream input;
     private DataOutputStream output;
     private String username;
     private String key = "AbhishekAbhishek";
@@ -47,8 +47,6 @@ public class Client implements Runnable {
     private static final String TEMP_FILES_FOLDER = "src/temp_files";
     private Stage progressStage;
     private ProgressBar progressBar;
-    public boolean isAccepted=false;
-    public boolean isRejected=false;
 
     public Client(String username, Stage primaryStage) throws IOException {
         this.username = username;
@@ -73,6 +71,10 @@ public class Client implements Runnable {
         } catch (IOException e) {
             return false; // Server is not available
         }
+    }
+
+    public DataInputStream inputGetter(){
+        return this.input;
     }
 
     @Override
@@ -164,8 +166,6 @@ public class Client implements Runnable {
         showProgressBar(file.getName(), file.length());
 
         try {
-            sendHome();
-
             if (socket.isConnected()) {
                 if (!file.exists()) {
                     System.out.println("File not found, please try again.");

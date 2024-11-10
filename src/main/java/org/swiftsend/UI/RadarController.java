@@ -198,7 +198,7 @@ public class RadarController {
         if (isServerAvailable(host, port)) {
             client.connectToServer(host, port);
             boolean isAccepted=false;
-            isAccepted=listenforConnection(client.input);
+            isAccepted=listenforConnection(client.inputGetter());
 
             if(isAccepted){
                 new NotificationController().showToast("Connected",1000);

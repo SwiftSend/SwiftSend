@@ -35,18 +35,19 @@ public class Encryptor {
         return new SecretKeySpec(keyBytes, ALGORITHM);
     }
 
-    private File processFile(int cipherMode, File inputFile, File outputFile, SecretKeySpec key, IvParameterSpec iv) throws Exception {
+    private File processFile(int cipherMode, File inputFile, File outputFile, SecretKeySpec key, IvParameterSpec iv)
+            throws Exception {
         Cipher cipher = Cipher.getInstance(TRANSFORMATION);
         cipher.init(cipherMode, key, iv);
 
         try (FileInputStream fileInputStream = new FileInputStream(inputFile);
-             FileOutputStream fileOutputStream = new FileOutputStream(outputFile);
-             CipherOutputStream cipherOutputStream = (cipherMode == Cipher.ENCRYPT_MODE)
-                     ? new CipherOutputStream(fileOutputStream, cipher)
-                     : null;
-             CipherInputStream cipherInputStream = (cipherMode == Cipher.DECRYPT_MODE)
-                     ? new CipherInputStream(fileInputStream, cipher)
-                     : null) {
+                FileOutputStream fileOutputStream = new FileOutputStream(outputFile);
+                CipherOutputStream cipherOutputStream = (cipherMode == Cipher.ENCRYPT_MODE)
+                        ? new CipherOutputStream(fileOutputStream, cipher)
+                        : null;
+                CipherInputStream cipherInputStream = (cipherMode == Cipher.DECRYPT_MODE)
+                        ? new CipherInputStream(fileInputStream, cipher)
+                        : null) {
 
             byte[] buffer = new byte[4096];
             int bytesRead;
@@ -87,7 +88,7 @@ public class Encryptor {
             System.out.println("Decryption completed: " + decryptedFile.getAbsolutePath());
 
         } catch (Exception e) {
-            e.printStackTrace();
+            System.out.println(e.getMessage());
         }
     }
 }

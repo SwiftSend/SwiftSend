@@ -53,22 +53,22 @@ public class RoomController {
     public void roomInit(String username, Client client, Server server) throws IOException {
         this.client = client; // Set the client instance
         this.server = server;
-        this.username=username;
-        userID.setText("User: "+this.username);
+        this.username = username;
+        userID.setText("User: " + this.username);
         client.start(this);
     }
 
     public void goHome(ActionEvent event) throws IOException {
         System.out.println("Go Home");
         root = FXMLLoader.load(Objects.requireNonNull(MainApplication.class.getResource("main-view.fxml")));
-        stage = (Stage)((Node)event.getSource()).getScene().getWindow();
+        stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
         scene = new Scene(root);
         stage.setScene(scene);
         stage.show();
     }
 
     public void goHomeHandler(MouseEvent event) throws IOException {
-        if(server!=null)
+        if (server != null)
             server.close();
         root = FXMLLoader.load(Objects.requireNonNull(MainApplication.class.getResource("main-view.fxml")));
         stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
@@ -127,7 +127,7 @@ public class RoomController {
                 System.out.println("System is not supported on your system");
             }
         } catch (IOException e) {
-            e.printStackTrace();
+            System.out.println(e.getMessage());
             System.out.println("Failed to open the file" + file.getName());
         }
     }

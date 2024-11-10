@@ -1,4 +1,5 @@
 package org.swiftsend.UI;
+
 import java.awt.*;
 
 import javafx.application.Platform;
@@ -14,8 +15,6 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 
 public class NotificationController {
-
-
 
     public void showSystemNotification() throws AWTException {
         if (SystemTray.isSupported()) {
@@ -64,7 +63,7 @@ public class NotificationController {
                 Thread.sleep(duration);
                 Platform.runLater(toast::close);
             } catch (InterruptedException e) {
-                e.printStackTrace();
+                System.out.println(e.getMessage());
             }
         }).start();
     }

@@ -14,13 +14,13 @@ public class MainApplication extends Application {
     public void start(Stage stage) {
         try {
 
-        Parent root=FXMLLoader.load(Objects.requireNonNull(MainApplication.class.getResource("main-view.fxml")));
-        Scene scene = new Scene(root);
-        stage.setTitle("SwiftSend");
-        stage.setScene(scene);
-        stage.show();
-        }catch(Throwable e){
-            e.printStackTrace();
+            Parent root = FXMLLoader.load(Objects.requireNonNull(MainApplication.class.getResource("main-view.fxml")));
+            Scene scene = new Scene(root);
+            stage.setTitle("SwiftSend");
+            stage.setScene(scene);
+            stage.show();
+        } catch (Throwable e) {
+            System.out.println(e.getMessage());
         }
     }
 

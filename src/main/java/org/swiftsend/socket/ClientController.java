@@ -24,31 +24,28 @@ public class ClientController implements Runnable {
     private DataOutputStream output;
     private String username;
 
-
-
     private void acceptClient(String username) {
-//         Create and show the progress bar window
+        // Create and show the progress bar window
         Platform.runLater(() -> {
             Stage acceptClientStage = new Stage();
             acceptClientStage.initStyle(StageStyle.UTILITY);
-            Label msg=new Label("Do you want to add "+username+"?");
-            Button acceptBtn=new Button("Accept");
-            Button rejectBtn=new Button("Reject");
+            Label msg = new Label("Do you want to add " + username + "?");
+            Button acceptBtn = new Button("Accept");
+            Button rejectBtn = new Button("Reject");
 
             // Define button actions
             acceptBtn.setOnAction(event -> {
                 allowClient(); // Set shouldAdd to true when Accept button is clicked
-                acceptClientStage.close();  // Close the window
+                acceptClientStage.close(); // Close the window
             });
 
             rejectBtn.setOnAction(event -> {
-                declineClient();  // Set shouldAdd to false when Reject button is clicked
-                acceptClientStage.close();  // Close the window
+                declineClient(); // Set shouldAdd to false when Reject button is clicked
+                acceptClientStage.close(); // Close the window
             });
 
-
             StackPane root = new StackPane();
-            HBox buttonBox = new HBox(10, acceptBtn, rejectBtn);  // 10px spacing between buttons
+            HBox buttonBox = new HBox(10, acceptBtn, rejectBtn); // 10px spacing between buttons
 
             // Center the buttons horizontally
             buttonBox.setStyle("-fx-alignment: center;");
@@ -63,7 +60,6 @@ public class ClientController implements Runnable {
         });
     }
 
-
     public ClientController(Socket socket) {
         try {
             this.socket = socket;
@@ -73,34 +69,35 @@ public class ClientController implements Runnable {
             this.username = input.readUTF();
             acceptClient(username);
         } catch (IOException e) {
-            e.printStackTrace();
+            System.out.println(e.getMessage());
         }
     }
 
-    public void allowClient(){
+    public void allowClient() {
         clients.add(this);
-        System.out.println("asdf "+username);
-            for (ClientController client : clients) {
-                try {
-                    client.output.writeUTF("ACCEPT"+username);
-                    client.output.flush();
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
+        System.out.println("asdf " + username);
+        for (ClientController client : clients) {
+            try {
+                client.output.writeUTF("ACCEPT" + username);
+                client.output.flush();
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
             }
+        }
         broadcast(username + " joined the room");
     }
-    public void declineClient(){
-            clients.add(this);
-            for (ClientController client : clients) {
-                try {
-                    client.output.writeUTF("REJECT"+username);
-                    client.output.flush();
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
+
+    public void declineClient() {
+        clients.add(this);
+        for (ClientController client : clients) {
+            try {
+                client.output.writeUTF("REJECT" + username);
+                client.output.flush();
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
             }
-            clients.remove(this);
+        }
+        clients.remove(this);
 
     }
 
@@ -112,10 +109,11 @@ public class ClientController implements Runnable {
                 String fileName = input.readUTF();
                 long fileSize = input.readLong();
 
-                broadcast(recipientUsername+" send file");
+                broadcast(recipientUsername + " send file");
                 if (!clients.isEmpty()) {
                     for (ClientController client : clients) {
-                        if(client.username.equals((username))) continue;
+                        if (client.username.equals((username)))
+                            continue;
                         client.output.writeUTF("FILE");
                         client.output.writeUTF(fileName);
                         client.output.writeLong(fileSize);
@@ -125,32 +123,33 @@ public class ClientController implements Runnable {
                     int bytesRead;
                     long remaining = fileSize;
 
-                    while (remaining > 0 && (bytesRead = input.read(buffer, 0, (int) Math.min(buffer.length, remaining))) != -1) {
+                    while (remaining > 0
+                            && (bytesRead = input.read(buffer, 0, (int) Math.min(buffer.length, remaining))) != -1) {
                         for (ClientController client : clients)
-                            if(!client.username.equals((username)))
+                            if (!client.username.equals((username)))
                                 client.output.write(buffer, 0, bytesRead);
                         remaining -= bytesRead;
                     }
 
                     for (ClientController client : clients) {
-                        if(client.username.equals((username))) continue;
+                        if (client.username.equals((username)))
+                            continue;
                         client.output.flush();
                     }
                 }
             }
         } catch (IOException e) {
-            e.printStackTrace();
+            System.out.println(e.getMessage());
         } finally {
             try {
                 socket.close();
                 clients.remove(this);
                 broadcast(username + " has left the room");
             } catch (IOException e) {
-                e.printStackTrace();
+                System.out.println(e.getMessage());
             }
         }
     }
-
 
     public void broadcast(String message) {
         for (ClientController client : clients) {
@@ -161,7 +160,7 @@ public class ClientController implements Runnable {
                     client.output.flush();
                 }
             } catch (IOException e) {
-                e.printStackTrace();
+                System.out.println(e.getMessage());
             }
         }
     }
@@ -176,7 +175,7 @@ public class ClientController implements Runnable {
                     client.output.writeUTF("Server is closed");
                     client.output.flush();
                 } catch (IOException e) {
-                    e.printStackTrace();
+                    System.out.println(e.getMessage());
                 }
             }
             clients.clear();

@@ -87,7 +87,7 @@ public class RadarController {
     public void radarInit(ActionEvent event, String username, Client client) {
         this.client = client;
         this.username = username;
-        userID.setText("User: "+username);
+        userID.setText("User: " + username);
         addLabels(event);
     }
 
@@ -117,7 +117,6 @@ public class RadarController {
     private Label createLabel(ActionEvent event, String text, double x, double y) {
         String[] parts = text.split(":");
 
-
         Label label = new Label(parts[0]);
         label.setLayoutX(x);
         label.setLayoutY(y);
@@ -130,8 +129,7 @@ public class RadarController {
                         "-fx-font-weight: bold;" +
                         "-fx-text-fill: #333333;" +
                         "-fx-font-family: 'Arial';" +
-                        "-fx-cursor: hand;"
-                );
+                        "-fx-cursor: hand;");
 
         // Store the full text in UserData
         label.setUserData(text); // Full text stored here for click event
@@ -162,27 +160,25 @@ public class RadarController {
         }
     }
 
-
-
     public boolean listenforConnection(DataInputStream input) {
-            try {
-                while (true) {
-                    String messageType = input.readUTF();
-                    System.out.println(messageType);
-                    if (messageType.equals("ACCEPT"+username)) {
-                        System.out.println("yeah "+this.username);
-                        return true;
-                    }else if(messageType.equals("REJECT"+username)){
-                        System.out.println("naah"+this.username);
-                        return false;
+        try {
+            while (true) {
+                String messageType = input.readUTF();
+                System.out.println(messageType);
+                if (messageType.equals("ACCEPT" + username)) {
+                    System.out.println("yeah " + this.username);
+                    return true;
+                } else if (messageType.equals("REJECT" + username)) {
+                    System.out.println("naah" + this.username);
+                    return false;
 
-                    }
                 }
-            } catch (EOFException e) {
-                System.out.println("Connection closed by server.");
-            } catch (Exception e) {
-                e.printStackTrace();
             }
+        } catch (EOFException e) {
+            System.out.println("Connection closed by server.");
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+        }
 
         return false;
     }
@@ -197,15 +193,15 @@ public class RadarController {
 
         if (isServerAvailable(host, port)) {
             client.connectToServer(host, port);
-            boolean isAccepted=false;
-            isAccepted=listenforConnection(client.inputGetter());
+            boolean isAccepted = false;
+            isAccepted = listenforConnection(client.inputGetter());
 
-            if(isAccepted){
-                new NotificationController().showToast("Connected",1000);
+            if (isAccepted) {
+                new NotificationController().showToast("Connected", 1000);
             }
 
-            if(!isAccepted){
-                new NotificationController().showToast("Rejected",1000);
+            if (!isAccepted) {
+                new NotificationController().showToast("Rejected", 1000);
                 return;
             }
 
@@ -223,7 +219,7 @@ public class RadarController {
             label.setStyle("-fx-border-color: red; -fx-padding: 5; -fx-background-color: yellow;");
         } else {
             System.out.println("Server is unavailable. Please try again later.");
-            new NotificationController().showToast("Server is unavailable. Please Refresh",1000);
+            new NotificationController().showToast("Server is unavailable. Please Refresh", 1000);
 
         }
     }

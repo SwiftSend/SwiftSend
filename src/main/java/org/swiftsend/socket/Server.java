@@ -11,14 +11,14 @@ public class Server implements Runnable {
     private int port = 5000;
     private static final int BROADCAST_PORT = 8888;
     private String username;
-    private boolean serverStopped=false;
+    private boolean serverStopped = false;
 
     public Server(String username) {
         try {
             this.serverSocket = new ServerSocket(port);
             this.username = username;
         } catch (IOException e) {
-            e.printStackTrace();
+            System.out.println(e.getMessage());
         }
     }
 
@@ -35,7 +35,8 @@ public class Server implements Runnable {
         try {
             while (!serverSocket.isClosed() && !serverStopped) {
                 try {
-                    Socket socket = serverSocket.accept(); // This line may throw SocketException when the socket is closed
+                    Socket socket = serverSocket.accept(); // This line may throw SocketException when the socket is
+                                                           // closed
                     System.out.println("Accepted connection from " + socket.getRemoteSocketAddress());
                     ClientController clientController = new ClientController(socket);
                     this.clientController = clientController;
@@ -46,22 +47,21 @@ public class Server implements Runnable {
                         System.out.println("Server stopped accepting connections.");
                         break;
                     }
-                    e.printStackTrace(); // Log unexpected SocketExceptions
+                    System.out.println(e.getMessage()); // Log unexpected SocketExceptions
                 }
             }
         } catch (IOException e) {
-            e.printStackTrace();
+            System.out.println(e.getMessage());
         }
     }
-
 
     private void broadcastServerIP() {
         new Thread(() -> {
             try (MulticastSocket broadcastSocket = new MulticastSocket()) {
                 InetAddress group = InetAddress.getByName("224.0.0.2");
 
-
-                String broadcastMessage = this.username+":" + InetAddress.getLocalHost().getHostAddress() + ":" + port;
+                String broadcastMessage = this.username + ":" + InetAddress.getLocalHost().getHostAddress() + ":"
+                        + port;
                 byte[] buffer = broadcastMessage.getBytes();
 
                 // Using Inet4Address to specify a broadcast address for IPv4
@@ -69,8 +69,7 @@ public class Server implements Runnable {
                         buffer,
                         buffer.length,
                         group, // Broadcast to all IPv4 devices on the subnet
-                        BROADCAST_PORT
-                );
+                        BROADCAST_PORT);
 
                 while (!serverSocket.isClosed() && !serverStopped) {
                     broadcastSocket.send(packet);
@@ -78,23 +77,22 @@ public class Server implements Runnable {
                     Thread.sleep(2000);
                 }
             } catch (IOException | InterruptedException e) {
-                e.printStackTrace();
+                System.out.println(e.getMessage());
             }
         }).start();
     }
 
-
     public void close() {
         try {
             clientController.close(username);
-            serverStopped =true;
+            serverStopped = true;
             if (serverSocket != null && !serverSocket.isClosed()) {
                 serverSocket.close();
                 System.out.println("Server closed.");
             }
             System.out.println("Server closed.");
         } catch (Exception e) {
-            e.printStackTrace();
+            System.out.println(e.getMessage());
         }
     }
 }

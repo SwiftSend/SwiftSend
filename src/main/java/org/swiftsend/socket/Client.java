@@ -25,7 +25,6 @@ import org.swiftsend.UI.RoomController;
 import org.swiftsend.utils.Encryptor;
 import org.swiftsend.utils.InteractiveNotification;
 
-
 public class Client implements Runnable {
 
     private final NotificationController notificationController;
@@ -50,19 +49,19 @@ public class Client implements Runnable {
 
     public Client(String username, Stage primaryStage) throws IOException {
         this.username = username;
-        this.primaryStage=primaryStage;
-        System.out.println("this.primaryStage"+this.primaryStage);
+        this.primaryStage = primaryStage;
+        System.out.println("this.primaryStage" + this.primaryStage);
         this.notificationController = new NotificationController(); // Initialize the NotificationController
         Files.createDirectories(Paths.get(RECEIVED_FILES_FOLDER));
         Files.createDirectories(Paths.get(TEMP_FILES_FOLDER));
         System.out.println("Client " + username + " started");
     }
+
     public void start(RoomController roomController) {
-        this.roomController=roomController;
+        this.roomController = roomController;
         roomController.showFiles();
         new Thread(this).start();
     }
-
 
     private boolean isServerAvailable(String host, int port) {
         try (Socket socket = new Socket()) {
@@ -73,7 +72,7 @@ public class Client implements Runnable {
         }
     }
 
-    public DataInputStream inputGetter(){
+    public DataInputStream inputGetter() {
         return this.input;
     }
 
@@ -88,6 +87,7 @@ public class Client implements Runnable {
             throw new RuntimeException(e);
         }
     }
+
     public HashSet<String> getAvailableServers() {
         return availableServers;
     }
@@ -113,7 +113,7 @@ public class Client implements Runnable {
                     availableServers.add(message);
                 }
             } catch (IOException e) {
-                e.printStackTrace();
+                System.out.println(e.getMessage());
             }
         }).start();
     }
@@ -126,39 +126,37 @@ public class Client implements Runnable {
         output.flush();
     }
 
-
-    //    method to encrypt files
+    // method to encrypt files
     private File encryptFile(File file) throws Exception {
 
-        Encryptor encryptor=new Encryptor();
-        int lastIndOfDot=file.getName().lastIndexOf(".");
-        String newFileName= file.getName().substring(0,lastIndOfDot)+new Date().getTime()+file.getName().substring(lastIndOfDot);
-        File encryptedFile=new File(TEMP_FILES_FOLDER, newFileName);
-        return encryptor.encrypt(file,encryptedFile,key);
+        Encryptor encryptor = new Encryptor();
+        int lastIndOfDot = file.getName().lastIndexOf(".");
+        String newFileName = file.getName().substring(0, lastIndOfDot) + new Date().getTime()
+                + file.getName().substring(lastIndOfDot);
+        File encryptedFile = new File(TEMP_FILES_FOLDER, newFileName);
+        return encryptor.encrypt(file, encryptedFile, key);
 
     }
 
-    //    method to decrypt files
+    // method to decrypt files
     private File decryptFile(File file) throws Exception {
 
-        Encryptor encryptor=new Encryptor();
-        File decryptedFile=new File(RECEIVED_FILES_FOLDER, file.getName());
-        return encryptor.decrypt(file,decryptedFile,key);
+        Encryptor encryptor = new Encryptor();
+        File decryptedFile = new File(RECEIVED_FILES_FOLDER, file.getName());
+        return encryptor.decrypt(file, decryptedFile, key);
     }
 
-
-    public void encryptAndUpload (List<File> files){
-        new Thread(()->{
+    public void encryptAndUpload(List<File> files) {
+        new Thread(() -> {
 
             for (File file : files) {
                 System.out.println("Uploading file: " + file.getName());
-                boolean check=sendFile(file);
+                boolean check = sendFile(file);
 
             }
 
         }).start();
     }
-
 
     public boolean sendFile(File file) {
         // Show the progress bar window
@@ -172,14 +170,13 @@ public class Client implements Runnable {
                     return false;
                 }
 
-//                    encrypting file
-                File encryptedFile=encryptFile(file);
+                // encrypting file
+                File encryptedFile = encryptFile(file);
 
                 output.writeUTF(username);
                 output.writeUTF(encryptedFile.getName());
                 output.writeLong(encryptedFile.length());
-//                output.writeBoolean(isReadOnly); // true for read-only, false for editable
-
+                // output.writeBoolean(isReadOnly); // true for read-only, false for editable
 
                 try (FileInputStream fis = new FileInputStream(encryptedFile)) {
                     byte[] buffer = new byte[4096];
@@ -200,7 +197,7 @@ public class Client implements Runnable {
                 output.flush();
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            System.out.println(e.getMessage());
         } finally {
             // Close the progress bar after sending the file
             closeProgressBar();
@@ -208,10 +205,6 @@ public class Client implements Runnable {
 
         return true;
     }
-
-
-
-
 
     private void showProgressBar(String fileName, long totalFileSize) {
         Platform.runLater(() -> {
@@ -231,7 +224,7 @@ public class Client implements Runnable {
     }
 
     private void updateProgressBar(double progress) {
-//         Update the progress bar with the given progress value
+        // Update the progress bar with the given progress value
         Platform.runLater(() -> progressBar.setProgress(progress));
     }
 
@@ -244,7 +237,6 @@ public class Client implements Runnable {
         });
     }
 
-
     public void listen() {
         new Thread(() -> {
             try {
@@ -253,46 +245,45 @@ public class Client implements Runnable {
                     if ("MESSAGE".equals(messageType)) {
                         String message = input.readUTF();
                         System.out.println(message);
-                    } else if("ALERT".equals(messageType)){
+                    } else if ("ALERT".equals(messageType)) {
                         String serverUsername = input.readUTF();
                         String alert = input.readUTF();
 
-                        if(serverUsername.equals(this.username)){
+                        if (serverUsername.equals(this.username)) {
                             continue;
                         }
                         new InteractiveNotification("Server Terminated!!").display();
                         sendHome();
-                    }else if ("FILE".equals(messageType)) {
+                    } else if ("FILE".equals(messageType)) {
                         String fileName = input.readUTF();
                         long fileSize = input.readLong();
                         File receivedFile = new File(TEMP_FILES_FOLDER, fileName);
 
                         try (FileOutputStream fos = new FileOutputStream(receivedFile);
-                             BufferedOutputStream bos = new BufferedOutputStream(fos)) {
+                                BufferedOutputStream bos = new BufferedOutputStream(fos)) {
 
                             byte[] buffer = new byte[4096];
                             int bytesRead;
                             long remaining = fileSize;
 
-                            while (remaining>0 && (bytesRead=input.read(buffer,0,(int)Math.min(buffer.length,remaining)))!=1) {
+                            while (remaining > 0 && (bytesRead = input.read(buffer, 0,
+                                    (int) Math.min(buffer.length, remaining))) != 1) {
                                 bos.write(buffer, 0, bytesRead);
-                                remaining-=bytesRead;
+                                remaining -= bytesRead;
 
                             }
-
 
                             bos.flush();
                             output.flush();
 
-//                            decrypting file
-                            File decryptedFile=decryptFile(receivedFile);
+                            // decrypting file
+                            File decryptedFile = decryptFile(receivedFile);
 
                             System.out.println("File received successfully: " + fileName);
-                            Platform.runLater(() -> notificationController.showToast("File received successfully!", 3000));
+                            Platform.runLater(
+                                    () -> notificationController.showToast("File received successfully!", 3000));
 
                             Platform.runLater(() -> roomController.updateReceivedFilesList());
-
-
 
                         }
                     }
@@ -300,7 +291,7 @@ public class Client implements Runnable {
             } catch (EOFException e) {
                 System.out.println("Connection closed by server.");
             } catch (Exception e) {
-                e.printStackTrace();
+                System.out.println(e.getMessage());
             }
         }).start();
     }
@@ -323,10 +314,5 @@ public class Client implements Runnable {
             primaryStage.show();
         });
     }
-
-
-
-
-
 
 }

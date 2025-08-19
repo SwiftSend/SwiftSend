@@ -38,7 +38,7 @@ public class Client implements Runnable {
     private DataInputStream input;
     private DataOutputStream output;
     private String username;
-    private String key = "AbhishekAbhishek";
+    private final String key = System.getenv("key");
     private static final int BROADCAST_PORT = 8888;
     private static final HashSet<String> availableServers = new HashSet<>();
 
